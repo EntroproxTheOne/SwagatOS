@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Card, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { StatusChip } from "@/components/ui/status-chip";
+import { PageSkeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/client-api";
 import { CheckCircle2, XCircle } from "lucide-react";
 
@@ -25,6 +27,7 @@ type Hotel = {
 };
 
 export default function SettingsPage() {
+  const router = useRouter();
   const [hotel, setHotel] = useState<Hotel | null>(null);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<{ msg: string; ok: boolean } | null>(null);
@@ -79,6 +82,7 @@ export default function SettingsPage() {
       });
       setHotel(updated);
       showToast("Settings saved successfully.");
+      router.refresh();
     } catch (e) {
       showToast(e instanceof Error ? e.message : "Save failed", false);
     } finally {
@@ -87,9 +91,7 @@ export default function SettingsPage() {
   };
 
   if (!hotel) {
-    return (
-      <div className="flex h-64 items-center justify-center text-muted">Loading settings…</div>
-    );
+    return <PageSkeleton rows={5} />;
   }
 
   return (

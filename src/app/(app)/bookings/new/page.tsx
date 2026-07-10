@@ -64,6 +64,7 @@ export default function NewBookingPage() {
         }),
       });
       router.push(`/bookings/${booking.id}`);
+      router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to create booking");
       setSaving(false);

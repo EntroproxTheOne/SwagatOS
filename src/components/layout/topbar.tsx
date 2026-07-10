@@ -1,6 +1,9 @@
 "use client";
 
-import { Search, Bell } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Search, Bell, LogOut } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { api } from "@/lib/client-api";
 
 export function Topbar({
   hotelName = "Hotel Sunrise Palace",
@@ -11,6 +14,18 @@ export function Topbar({
   userName?: string;
   role?: string;
 }) {
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    try {
+      await api("/auth/logout", { method: "POST" });
+    } catch {
+      // still redirect even if request fails
+    }
+    router.push("/login");
+    router.refresh();
+  };
+
   return (
     <header className="flex h-16 shrink-0 items-center gap-4 border-b border-border bg-surface px-6">
       <div className="relative max-w-md flex-1">
@@ -47,6 +62,10 @@ export function Topbar({
             <div className="text-xs text-muted">{role}</div>
           </div>
         </div>
+        <Button variant="ghost" size="sm" onClick={handleLogout} className="gap-1.5 text-muted">
+          <LogOut className="h-4 w-4" />
+          Log out
+        </Button>
       </div>
     </header>
   );

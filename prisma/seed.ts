@@ -1,7 +1,12 @@
 import { PrismaClient, ProductType, ProductStatus, InventoryStatus, BookingSource, BookingStatus, PaymentStatus, MessageRole } from "@prisma/client";
 import { addDays, format, startOfDay } from "date-fns";
+import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
+
+async function demoPasswordHash() {
+  return bcrypt.hash("demo", 10);
+}
 
 function bookingCode(n: number) {
   return `BK-${1000 + n}`;
@@ -35,6 +40,8 @@ async function main() {
     },
   });
 
+  const passwordHash = await demoPasswordHash();
+
   await prisma.user.createMany({
     data: [
       {
@@ -43,7 +50,7 @@ async function main() {
         phone: "+91 98765 43210",
         role: "Admin",
         hotelId: hotel.id,
-        passwordHash: "demo",
+        passwordHash,
       },
       {
         name: "Neha Sharma",
@@ -51,7 +58,7 @@ async function main() {
         phone: "+91 98765 43211",
         role: "Manager",
         hotelId: hotel.id,
-        passwordHash: "demo",
+        passwordHash,
       },
     ],
   });

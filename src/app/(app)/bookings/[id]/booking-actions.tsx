@@ -104,6 +104,7 @@ export function BookingActions({ booking: initial }: { booking: SerializedBookin
       });
       setBooking(updated);
       showToast("Booking saved successfully.");
+      router.refresh();
     } catch (e) {
       showToast(e instanceof Error ? e.message : "Save failed", false);
     } finally {
@@ -131,6 +132,7 @@ export function BookingActions({ booking: initial }: { booking: SerializedBookin
       setBooking(updated);
       setForm((f) => ({ ...f, bookingStatus: "CONFIRMED" }));
       showToast("Confirmation marked as sent.");
+      router.refresh();
     });
 
   const createPaymentLink = () =>
@@ -159,6 +161,7 @@ export function BookingActions({ booking: initial }: { booking: SerializedBookin
       setBooking(updated);
       setForm((f) => ({ ...f, paymentStatus: "PAID", bookingStatus: "CONFIRMED" }));
       showToast("Booking marked as paid.");
+      router.refresh();
     });
 
   const generateReceipt = () =>
@@ -180,6 +183,7 @@ export function BookingActions({ booking: initial }: { booking: SerializedBookin
       setBooking(updated);
       setForm((f) => ({ ...f, bookingStatus: "CANCELLED" }));
       showToast("Booking cancelled.");
+      router.refresh();
     });
 
   const isCancelled = form.bookingStatus === "CANCELLED";

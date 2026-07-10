@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -62,6 +63,7 @@ function dayOfWeek(iso: string): string {
 }
 
 export default function InventoryPage() {
+  const router = useRouter();
   const [days, setDays] = useState(7);
   const [data, setData] = useState<AvailabilityResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -116,6 +118,7 @@ export default function InventoryPage() {
       showToast("Rate updated.");
       setDrawer(null);
       fetchData();
+      router.refresh();
     } catch (e) {
       showToast(e instanceof Error ? e.message : "Save failed", false);
     } finally {
@@ -138,6 +141,7 @@ export default function InventoryPage() {
       showToast("Room blocked.");
       setDrawer(null);
       fetchData();
+      router.refresh();
     } catch (e) {
       showToast(e instanceof Error ? e.message : "Block failed", false);
     } finally {

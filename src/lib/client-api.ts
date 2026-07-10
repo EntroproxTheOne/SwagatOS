@@ -1,6 +1,8 @@
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/api/v1${path}`, {
     headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    cache: "no-store",
     ...init,
   });
   if (!res.ok) {

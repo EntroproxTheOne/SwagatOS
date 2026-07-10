@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { StatusChip } from "@/components/ui/status-chip";
+import { PageSkeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/client-api";
 import { Plus, ChevronDown, ChevronUp } from "lucide-react";
 
@@ -27,6 +29,7 @@ const LANGUAGES = [
 const CATEGORIES = ["General", "Rooms", "Amenities", "Policies", "Dining", "Location", "Booking", "Other"];
 
 export default function KnowledgeBasePage() {
+  const router = useRouter();
   const [items, setItems] = useState<KbItem[]>([]);
   const [lang, setLang] = useState("en");
   const [category, setCategory] = useState("All");
@@ -74,6 +77,7 @@ export default function KnowledgeBasePage() {
       setForm({ question: "", answer: "", language: lang, category: "General", active: true });
       setAddOpen(false);
       showToast("FAQ added.");
+      router.refresh();
     } catch (e) {
       showToast(e instanceof Error ? e.message : "Failed", false);
     } finally {
@@ -88,6 +92,7 @@ export default function KnowledgeBasePage() {
         body: JSON.stringify({ active: !item.active }),
       });
       setItems((prev) => prev.map((i) => (i.id === updated.id ? updated : i)));
+      router.refresh();
     } catch (e) {
       showToast(e instanceof Error ? e.message : "Failed", false);
     }

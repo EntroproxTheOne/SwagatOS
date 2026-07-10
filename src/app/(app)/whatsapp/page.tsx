@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { StatusChip, bookingStatusTone, prettyStatus } from "@/components/ui/status-chip";
@@ -60,6 +61,7 @@ function stageIndex(stage: string): number {
 }
 
 export default function WhatsAppPage() {
+  const router = useRouter();
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [selected, setSelected] = useState<Conversation | null>(null);
   const [loading, setLoading] = useState(true);
@@ -142,6 +144,7 @@ export default function WhatsAppPage() {
       });
       showToast(`Link: ${pmt.paymentLink}`);
       fetchConversations();
+      router.refresh();
     });
 
   const markPaid = () =>
@@ -159,6 +162,7 @@ export default function WhatsAppPage() {
       });
       showToast("Marked as paid.");
       fetchConversations();
+      router.refresh();
     });
 
   const sendConfirmation = () =>
@@ -170,6 +174,7 @@ export default function WhatsAppPage() {
       });
       showToast("Confirmation sent.");
       fetchConversations();
+      router.refresh();
     });
 
   const curIdx = stageIndex(selected?.stage ?? "enquiry");

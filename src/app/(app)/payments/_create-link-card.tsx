@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/input";
 import { api } from "@/lib/client-api";
@@ -10,6 +11,7 @@ import { Link2 } from "lucide-react";
 type PendingBooking = { id: string; bookingCode: string; guestName: string; amount: number };
 
 export function CreatePaymentLinkCard() {
+  const router = useRouter();
   const [bookings, setBookings] = useState<PendingBooking[]>([]);
   const [selected, setSelected] = useState("");
   const [loading, setLoading] = useState(false);
@@ -39,6 +41,7 @@ export function CreatePaymentLinkCard() {
         body: JSON.stringify({ bookingId: selected }),
       });
       setResult(pmt);
+      router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed");
     } finally {
