@@ -1,0 +1,23 @@
+{
+  "name": "SwagatOS",
+  "short_name": "SwagatOS",
+  "description": "Hotel operations platform for independent properties in India",
+  "icons": [
+    {
+      "src": "/brand/swagatos-icon-light.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/brand/swagatos-logo-light.svg",
+      "sizes": "850x850",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "theme_color": "#004643",
+  "background_color": "#f7f4f1",
+  "display": "standalone",
+  "start_url": "/"
+}

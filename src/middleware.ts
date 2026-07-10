@@ -2,8 +2,14 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/auth-token";
 
-const PUBLIC_PATHS = ["/", "/login"];
-const PUBLIC_API = ["/api/v1/auth/login", "/api/v1/auth/logout", "/api/webhooks/whatsapp", "/api/webhooks/razorpay"];
+const PUBLIC_PATHS = ["/", "/login", "/register"];
+const PUBLIC_API = [
+  "/api/v1/auth/login",
+  "/api/v1/auth/register",
+  "/api/v1/auth/logout",
+  "/api/webhooks/whatsapp",
+  "/api/webhooks/razorpay",
+];
 
 const PROTECTED_PREFIXES = [
   "/dashboard",
@@ -39,14 +45,15 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith("/_next") ||
     pathname.startsWith("/brand") ||
     pathname.startsWith("/favicon") ||
-    pathname.match(/\.(svg|png|jpg|jpeg|gif|webp|ico)$/)
+    pathname === "/site.webmanifest" ||
+    pathname.match(/\.(svg|png|jpg|jpeg|gif|webp|ico|webmanifest)$/)
   ) {
     return NextResponse.next();
   }
 
   const authed = await hasValidSession(request);
 
-  if (pathname === "/login" && authed) {
+  if ((pathname === "/login" || pathname === "/register") && authed) {
     const next = request.nextUrl.searchParams.get("next") || "/dashboard";
     return NextResponse.redirect(new URL(next, request.url));
   }

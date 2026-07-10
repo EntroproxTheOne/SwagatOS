@@ -12,8 +12,8 @@ export default function LoginForm() {
   const searchParams = useSearchParams();
   const next = searchParams.get("next") || "/dashboard";
 
-  const [email, setEmail] = useState("arjun@sunrisepalace.com");
-  const [password, setPassword] = useState("demo");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -38,10 +38,10 @@ export default function LoginForm() {
   return (
     <div className="flex min-h-screen bg-background">
       <div className="hidden flex-1 flex-col justify-between bg-[#004643] p-10 text-white lg:flex">
-        <div className="flex items-center gap-3">
+        <Link href="/" className="flex items-center gap-3 transition hover:opacity-90">
           <img src="/brand/swagatos-icon-light.svg" alt="SwagatOS" className="h-10 w-10" />
           <span className="text-xl font-bold">SwagatOS</span>
-        </div>
+        </Link>
         <div>
           <h1 className="text-3xl font-bold leading-tight">
             Your hotel operations command center
@@ -55,9 +55,9 @@ export default function LoginForm() {
 
       <div className="flex flex-1 items-center justify-center p-6">
         <div className="w-full max-w-md">
-          <div className="mb-8 lg:hidden">
+          <Link href="/" className="mb-8 inline-block transition hover:opacity-80 lg:hidden">
             <img src="/brand/swagatos-logo-light.svg" alt="SwagatOS" className="h-8" />
-          </div>
+          </Link>
 
           <h2 className="text-2xl font-bold text-foreground">Log in</h2>
           <p className="mt-1 text-sm text-muted">Access your hotel dashboard</p>
@@ -98,6 +98,12 @@ export default function LoginForm() {
           </form>
 
           <p className="mt-6 text-center text-sm text-muted">
+            Don&apos;t have an account?{" "}
+            <Link href="/register" className="font-medium text-primary hover:underline">
+              Create one
+            </Link>
+          </p>
+          <p className="mt-2 text-center text-sm text-muted">
             <Link href="/" className="font-medium text-primary hover:underline">
               Back to home
             </Link>

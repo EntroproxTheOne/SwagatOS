@@ -46,12 +46,14 @@ export function Sidebar() {
 
   return (
     <aside className="flex h-screen w-64 shrink-0 flex-col border-r border-border bg-surface">
-      <div className="flex items-center gap-3 border-b border-border px-5 py-4">
-        <img src="/brand/swagatos-icon-light.svg" alt="SwagatOS" className="h-9 w-9" />
-        <div>
-          <div className="text-base font-bold text-primary">SwagatOS</div>
-          <div className="text-xs text-muted">Hotel Operations</div>
-        </div>
+      <div className="border-b border-border px-5 py-4">
+        <Link href="/" className="flex items-center gap-3 transition hover:opacity-80">
+          <img src="/brand/swagatos-icon-light.svg" alt="SwagatOS" className="h-9 w-9" />
+          <div>
+            <div className="text-base font-bold text-primary">SwagatOS</div>
+            <div className="text-xs text-muted">Hotel Operations</div>
+          </div>
+        </Link>
       </div>
 
       <nav className="flex-1 overflow-y-auto px-3 py-4">

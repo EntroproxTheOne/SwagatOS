@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 
@@ -10,6 +10,26 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "SwagatOS — Hotel Operations",
   description: "Manage bookings, payments, inventory, and WhatsApp enquiries from one platform.",
+  manifest: "/site.webmanifest",
+  icons: {
+    icon: [
+      { url: "/brand/swagatos-icon-light.svg", type: "image/svg+xml" },
+    ],
+    shortcut: "/brand/swagatos-icon-light.svg",
+    apple: "/brand/swagatos-icon-light.svg",
+  },
+  appleWebApp: {
+    capable: true,
+    title: "SwagatOS",
+    statusBarStyle: "default",
+  },
+  other: {
+    "msapplication-TileColor": "#004643",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#004643",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

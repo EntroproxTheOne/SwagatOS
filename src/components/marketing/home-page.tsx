@@ -572,10 +572,10 @@ export function HomePage() {
         )}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-3">
-          <a href="#" className="flex shrink-0 items-center gap-3">
+          <Link href="/" className="flex shrink-0 items-center gap-3 transition hover:opacity-80">
             <img src="/brand/swagatos-icon-light.svg" alt="SwagatOS" className="h-9 w-9" />
             <span className="text-lg font-bold text-primary">SwagatOS</span>
-          </a>
+          </Link>
 
           <nav className="hidden items-center gap-1 overflow-x-auto lg:flex">
             {navLinks.slice(0, 8).map((link) => (
