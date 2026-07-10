@@ -1,0 +1,144 @@
+Auth
+POST   /v1/auth/login
+POST   /v1/auth/logout
+GET    /v1/auth/me
+Hotel / Settings
+GET    /v1/hotel
+PATCH  /v1/hotel
+
+GET    /v1/settings
+PATCH  /v1/settings
+Products / Rooms
+GET    /v1/products
+POST   /v1/products
+GET    /v1/products/:productId
+PATCH  /v1/products/:productId
+DELETE /v1/products/:productId
+Inventory
+GET    /v1/inventory
+GET    /v1/inventory/availability
+POST   /v1/inventory/block
+POST   /v1/inventory/unblock
+PATCH  /v1/inventory/rate
+
+Example:
+
+GET /v1/inventory/availability?productId=deluxe-room&checkIn=2026-07-12&checkOut=2026-07-14
+Bookings
+GET    /v1/bookings
+POST   /v1/bookings
+GET    /v1/bookings/:bookingId
+PATCH  /v1/bookings/:bookingId
+DELETE /v1/bookings/:bookingId
+
+POST   /v1/bookings/:bookingId/confirm
+POST   /v1/bookings/:bookingId/cancel
+POST   /v1/bookings/:bookingId/send-confirmation
+Payments
+GET    /v1/payments
+POST   /v1/payments/create-link
+GET    /v1/payments/:paymentId
+PATCH  /v1/payments/:paymentId/status
+Receipts
+POST   /v1/receipts/generate
+GET    /v1/receipts/:receiptId
+POST   /v1/receipts/:receiptId/send
+Knowledge Base
+GET    /v1/kb
+POST   /v1/kb
+PATCH  /v1/kb/:kbId
+DELETE /v1/kb/:kbId
+POST   /v1/kb/search
+WhatsApp Guest Bot
+POST   /v1/whatsapp/send-message
+POST   /v1/whatsapp/demo-message
+
+Webhook separately:
+
+POST   /webhooks/whatsapp
+Manager WhatsApp Control
+POST   /v1/manager-chat/parse
+POST   /v1/manager-chat/execute
+GET    /v1/manager-chat/history
+
+Webhook separately:
+
+POST   /webhooks/manager-whatsapp
+Razorpay Webhook
+POST   /webhooks/razorpay
+Channel Manager Placeholder Routes
+
+Keep these for future readiness:
+
+GET    /v1/channel-manager/status
+POST   /v1/channel-manager/sync-inventory
+POST   /v1/channel-manager/sync-rates
+POST   /v1/channel-manager/sync-bookings
+GET    /v1/channel-manager/logs
+Minimum Routes To Build First
+
+For your actual demo, build only these:
+
+POST   /v1/auth/login
+GET    /v1/auth/me
+
+GET    /v1/hotel
+PATCH  /v1/hotel
+
+GET    /v1/products
+POST   /v1/products
+PATCH  /v1/products/:productId
+DELETE /v1/products/:productId
+
+GET    /v1/bookings
+POST   /v1/bookings
+PATCH  /v1/bookings/:bookingId
+POST   /v1/bookings/:bookingId/confirm
+
+GET    /v1/inventory/availability
+POST   /v1/inventory/block
+PATCH  /v1/inventory/rate
+
+POST   /v1/payments/create-link
+PATCH  /v1/payments/:paymentId/status
+
+POST   /v1/receipts/generate
+
+GET    /v1/kb
+POST   /v1/kb
+POST   /v1/kb/search
+
+POST   /v1/whatsapp/demo-message
+
+POST   /webhooks/whatsapp
+POST   /webhooks/razorpay
+Clean Demo Flow
+Guest WhatsApp message
+→ POST /webhooks/whatsapp
+
+Bot searches hotel KB
+→ POST /v1/kb/search
+
+Bot checks availability
+→ GET /v1/inventory/availability
+
+Booking created
+→ POST /v1/bookings
+
+Checkout/payment link generated
+→ POST /v1/payments/create-link
+
+Payment update comes
+→ POST /webhooks/razorpay
+
+Booking confirmed
+→ POST /v1/bookings/:bookingId/confirm
+
+Receipt generated
+→ POST /v1/receipts/generate
+
+This structure is clean:
+
+app.yourdomain.com = frontend
+api.yourdomain.com/v1 = normal backend API
+api.yourdomain.com/webhooks = external webhooks

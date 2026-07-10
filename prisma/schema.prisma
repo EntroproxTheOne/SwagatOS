@@ -1,0 +1,247 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ProductType {
+  ROOM
+  ADDON
+  SERVICE
+}
+
+enum ProductStatus {
+  ACTIVE
+  DRAFT
+  ARCHIVED
+}
+
+enum InventoryStatus {
+  AVAILABLE
+  LOW
+  SOLD_OUT
+  BLOCKED
+  CLOSED
+}
+
+enum BookingSource {
+  WHATSAPP
+  CALL
+  WALK_IN
+  OTA
+  MANUAL
+}
+
+enum BookingStatus {
+  DRAFT
+  PENDING_PAYMENT
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  EXPIRED
+  REFUNDED
+}
+
+enum MessageRole {
+  GUEST
+  BOT
+  STAFF
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  phone        String?
+  role         String   @default("Admin")
+  passwordHash String?
+  hotelId      String?
+  hotel        Hotel?   @relation(fields: [hotelId], references: [id])
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Hotel {
+  id                 String                 @id @default(cuid())
+  name               String
+  location           String?
+  contactNumber      String?
+  email              String?
+  autoConfirmation   Boolean                @default(true)
+  defaultCheckIn     String                 @default("14:00")
+  defaultCheckOut    String                 @default("11:00")
+  paymentProvider    String                 @default("Razorpay")
+  paymentConnected   Boolean                @default(true)
+  notes              String?
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
+  users              User[]
+  products           Product[]
+  bookings           Booking[]
+  payments           Payment[]
+  receipts           Receipt[]
+  knowledgeBaseItems KnowledgeBaseItem[]
+  conversations      WhatsAppConversation[]
+}
+
+model Product {
+  id            String         @id @default(cuid())
+  hotelId       String
+  hotel         Hotel          @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  name          String
+  type          ProductType
+  basePrice     Int
+  quantity      Int            @default(1)
+  maxGuests     Int?
+  description   String?
+  inclusions    String?
+  status        ProductStatus  @default(ACTIVE)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  inventoryDays InventoryDay[]
+  bookingItems  BookingItem[]
+
+  @@index([hotelId, type])
+}
+
+model InventoryDay {
+  id        String          @id @default(cuid())
+  productId String
+  product   Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  date      DateTime        @db.Date
+  available Int
+  rate      Int
+  status    InventoryStatus @default(AVAILABLE)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@unique([productId, date])
+  @@index([date])
+}
+
+model Booking {
+  id                 String        @id @default(cuid())
+  bookingCode        String        @unique
+  hotelId            String
+  hotel              Hotel         @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  guestName          String
+  guestPhone         String
+  guestEmail         String?
+  source             BookingSource @default(MANUAL)
+  checkIn            DateTime      @db.Date
+  checkOut           DateTime      @db.Date
+  guests             Int           @default(2)
+  amount             Int
+  paymentStatus      PaymentStatus @default(PENDING)
+  bookingStatus      BookingStatus @default(DRAFT)
+  specialNotes       String?
+  confirmationSent   Boolean       @default(false)
+  conversationId     String?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  items              BookingItem[]
+  payments           Payment[]
+  receipts           Receipt[]
+  conversation       WhatsAppConversation? @relation(fields: [conversationId], references: [id])
+
+  @@index([hotelId, bookingStatus])
+  @@index([checkIn])
+}
+
+model BookingItem {
+  id        String  @id @default(cuid())
+  bookingId String
+  booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int     @default(1)
+  unitPrice Int
+  nights    Int     @default(1)
+}
+
+model Payment {
+  id          String        @id @default(cuid())
+  hotelId     String
+  hotel       Hotel         @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  bookingId   String
+  booking     Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  amount      Int
+  method      String?
+  status      PaymentStatus @default(PENDING)
+  paymentLink String?
+  paidAt      DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  receipts    Receipt[]
+
+  @@index([hotelId, status])
+}
+
+model Receipt {
+  id          String   @id @default(cuid())
+  hotelId     String
+  hotel       Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  bookingId   String
+  booking     Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  paymentId   String?
+  payment     Payment? @relation(fields: [paymentId], references: [id])
+  receiptCode String   @unique
+  htmlContent String
+  createdAt   DateTime @default(now())
+}
+
+model KnowledgeBaseItem {
+  id         String   @id @default(cuid())
+  hotelId    String
+  hotel      Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  question   String
+  answer     String
+  language   String   @default("en")
+  category   String
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([hotelId, language, category])
+}
+
+model WhatsAppConversation {
+  id           String            @id @default(cuid())
+  hotelId      String
+  hotel        Hotel             @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  guestName    String?
+  guestPhone   String
+  language     String            @default("en")
+  stage        String            @default("enquiry")
+  checkIn      DateTime?         @db.Date
+  checkOut     DateTime?         @db.Date
+  guests       Int?
+  selectedProductId String?
+  bookingId    String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  messages     WhatsAppMessage[]
+  bookings     Booking[]
+
+  @@index([hotelId, guestPhone])
+}
+
+model WhatsAppMessage {
+  id             String               @id @default(cuid())
+  conversationId String
+  conversation   WhatsAppConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           MessageRole
+  content        String
+  createdAt      DateTime             @default(now())
+
+  @@index([conversationId, createdAt])
+}

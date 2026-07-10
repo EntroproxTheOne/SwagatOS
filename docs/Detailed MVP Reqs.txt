@@ -1,0 +1,773 @@
+SWAGATOS STARTER - HOTEL WHATSAPP BOOKING + INVENTORY MVP
+Version: MVP Scope v1
+Purpose: Client-demo MVP first, production-ready phases later
+
+
+1. PRODUCT ONE-LINER
+
+SwagatOS Starter helps independent hotels manage direct bookings, room inventory, payments, confirmations, receipts, and WhatsApp guest enquiries from one simple dashboard.
+
+The product starts as a hotel booking operations demo:
+Guest asks on WhatsApp -> bot answers from hotel knowledge base -> booking is created -> checkout link is generated -> payment status updates -> receipt and confirmation are sent -> dashboard updates.
+
+
+2. IDEAL USER
+
+Independent hotel owner/operator with 10-80 rooms who gets enquiries from WhatsApp, calls, walk-ins, and OTAs, but still manages direct bookings manually through staff, Excel, registers, phone calls, or OTA dashboards.
+
+Best early customers:
+- Boutique hotels
+- Small resorts
+- Homestays with multiple rooms
+- Pilgrimage stays
+- Business hotels
+- Small multi-property hotel owners
+
+Core pain:
+They already get demand, but lose revenue because replies, booking creation, payment follow-up, receipt generation, and inventory updates are manual.
+
+
+3. MAIN PRODUCT POSITIONING
+
+Not a full PMS in the first version.
+Not an OTA replacement in the first version.
+Not just an AI chatbot.
+
+Positioning:
+A direct booking and inventory control layer for hotels, with WhatsApp as the guest communication interface.
+
+Simple pitch:
+Turn hotel WhatsApp enquiries into confirmed bookings with payment links, receipts, and inventory updates.
+
+
+4. MVP PHASES
+
+PHASE 1 - DEMO MVP
+Goal: Build a stable, pitchable demo that can be shown to hotel owners.
+
+Includes:
+- Hotel admin dashboard
+- Product/room management
+- Manual booking creation/editing
+- Basic inventory logic
+- Payment/checkout link flow
+- Receipt + confirmation generation
+- Guest WhatsApp sample flow
+- Knowledge base for hotel FAQs
+- Sandbox/demo WhatsApp and payment flow
+
+Core demo flow:
+Guest asks on WhatsApp -> bot answers FAQ -> bot asks dates/guests -> room/product selected -> booking created -> checkout link generated -> payment marked paid -> receipt and confirmation generated -> dashboard updated.
+
+Do not include in Phase 1:
+- Full PMS
+- Live OTA sync
+- Full channel manager
+- Housekeeping
+- Accounting
+- Multi-property automation
+- Real promo-code intelligence
+- Production WhatsApp templates for all flows
+
+
+PHASE 2 - MANAGER WHATSAPP CONTROL
+Goal: Let hotel staff update bookings/inventory using WhatsApp commands.
+
+Includes:
+- Manager/staff WhatsApp number access
+- Staff can add offline bookings via chat
+- Staff can block rooms via chat
+- Staff can update prices via chat
+- Staff can mark bookings as paid via chat
+- Staff can send confirmation via chat
+
+Example staff commands:
+- "Block 2 Deluxe rooms for 12 July"
+- "Change Premium Room price to 4500 this weekend"
+- "Book Deluxe Room for Rahul from 12-14 July"
+- "Mark BK1024 as paid"
+
+
+PHASE 3 - CHANNEL MANAGER READY
+Goal: Prepare backend structure for future OTA sync.
+
+Includes:
+- Internal ARI structure: Availability, Rates, Inventory
+- Channel Manager placeholder section
+- Manual OTA checklist
+- Sync logs placeholder
+- Offline booking reduces internal availability
+- "Sync to OTAs" placeholder action
+
+No real OTA API in this phase.
+
+
+PHASE 4 - REAL CHANNEL MANAGER INTEGRATION
+Goal: Automate rate and inventory sync using a channel manager provider.
+
+Possible providers:
+- Channex
+- Zodomus
+- ChannelRUSH
+- Similar channel manager API
+
+Includes:
+- Push rates and inventory
+- Receive OTA bookings
+- Prevent overbooking
+- Sync reservations
+- Channel sync logs
+- Failed sync alerts
+
+
+PHASE 5 - RATE + PROMO INTELLIGENCE
+Goal: Help hotel owners understand why booking value changed.
+
+Includes:
+- Compare hotel set rate vs OTA booked rate
+- Detect discount/promo mismatch
+- Show possible reason for lower payout
+- Track OTA-funded vs hotel-funded discounts where data is available
+- Create/remove promotions only where API supports it
+
+
+5. CORE MVP MODULES
+
+A. HOTEL ADMIN DASHBOARD
+
+Purpose:
+Give hotel owner/manager a quick operational view.
+
+Must show:
+- Today's bookings
+- Pending payments
+- Active products/rooms
+- Revenue/payment summary
+- Recent bookings
+- Quick actions:
+  - Add Booking
+  - Add Product
+  - Create Payment Link
+  - Update Inventory
+- Notes/tasks
+
+Important:
+Dashboard should not look like generic SaaS analytics. It should show what needs action right now.
+
+
+B. PRODUCTS / ROOMS
+
+Purpose:
+Let hotel manage what can be booked.
+
+Product types:
+- Room
+- Add-on
+- Service
+
+Examples:
+- Deluxe Room
+- Premium Room
+- Suite Room
+- Family Room
+- Breakfast Combo
+- Airport Pickup
+- Late Checkout
+- Extra Bed
+
+Product fields:
+- Product name
+- Category
+- Base price
+- Total quantity/rooms
+- Max guests
+- Description
+- Status: Active / Draft / Archived
+- Add-ons/inclusions
+- Last updated
+
+Actions:
+- Add product
+- Edit product
+- Delete/archive product
+- Update price
+- Activate/deactivate
+
+
+C. BOOKINGS
+
+Purpose:
+Create and manage bookings from WhatsApp, call, walk-in, or manual entry.
+
+Booking fields:
+- Booking ID
+- Guest name
+- Guest phone
+- Guest email optional
+- Source: WhatsApp / Call / Walk-in / OTA / Manual
+- Room/product
+- Check-in date
+- Check-out date
+- Guests
+- Add-ons
+- Amount
+- Payment status
+- Booking status
+- Special notes
+- Receipt link
+- Confirmation status
+
+Booking statuses:
+- Draft
+- Pending Payment
+- Confirmed
+- Cancelled
+- Completed
+
+Actions:
+- Create booking
+- Edit booking
+- Confirm booking
+- Cancel booking
+- Send confirmation
+- Generate receipt
+- Copy payment link
+- Mark paid
+
+
+D. INVENTORY & RATES
+
+Purpose:
+Let hotel see and update room availability and prices by date.
+
+Recommended UI:
+Calendar-style inventory matrix, not generic cards.
+
+Layout:
+Rows = room types
+Columns = dates
+Cells = availability + rate
+
+Each cell should show:
+- Available count
+- Rate
+- Status chip:
+  - Available
+  - Low
+  - Sold Out
+  - Blocked
+  - Closed
+
+Actions:
+- Block rooms
+- Update rates
+- Add offline booking
+- Open selected cell drawer
+- Save cell changes
+- Reset changes
+
+Selected cell drawer:
+- Date
+- Room type
+- Total rooms
+- Available rooms
+- Current rate
+- Status
+- Save changes
+- Block inventory
+
+Inventory example:
+Hotel has 9 Deluxe rooms.
+4 rooms booked offline.
+System shows 5 available.
+Later, channel manager phase will push this to OTAs.
+
+
+E. PAYMENTS
+
+Purpose:
+Track checkout/payment links and booking payments.
+
+Payment fields:
+- Payment ID
+- Booking ID
+- Guest
+- Product
+- Amount
+- Payment method
+- Status
+- Created date
+- Paid date
+- Payment link
+
+Payment statuses:
+- Pending
+- Paid
+- Failed
+- Expired
+- Refunded
+
+Actions:
+- Create checkout link
+- Copy payment link
+- Mark paid in demo
+- Webhook update from Razorpay later
+- Send payment reminder
+- View receipt
+
+
+F. RECEIPTS + CONFIRMATION
+
+Purpose:
+Generate proof of booking and send to guest.
+
+Receipt should include:
+- Hotel name
+- Booking ID
+- Guest name
+- Phone
+- Room/product
+- Check-in/check-out
+- Nights
+- Add-ons
+- Amount
+- Payment status
+- Date/time
+- Terms/cancellation note
+
+MVP receipt:
+- HTML receipt or PDF-like view
+- Can be generated from booking
+- Can be sent via WhatsApp in demo
+- Can be downloaded/copied
+
+
+G. KNOWLEDGE BASE
+
+Purpose:
+Allow the WhatsApp bot to answer hotel-specific questions.
+
+KB categories:
+- Check-in/check-out
+- Room types
+- Prices
+- Breakfast/food
+- Parking
+- Location
+- Amenities
+- Cancellation policy
+- Pet policy
+- Airport pickup
+- Early check-in / late checkout
+- Payment policy
+
+KB fields:
+- Question
+- Answer
+- Language
+- Category
+- Active/inactive
+- Last updated
+
+MVP:
+Hotel can add/edit FAQs manually.
+Bot searches KB and answers guest questions.
+
+
+H. WHATSAPP GUEST BOT
+
+Purpose:
+Guest can enquire and complete booking flow through WhatsApp.
+
+Guest flow:
+1. Guest sends enquiry
+2. Bot detects language
+3. Bot answers from KB
+4. Bot asks dates and guest count
+5. Bot checks availability
+6. Bot suggests room/product
+7. Guest confirms booking intent
+8. Bot creates booking
+9. Bot generates checkout link
+10. Guest pays
+11. Bot sends confirmation + receipt
+
+MVP can use:
+- WhatsApp Cloud API test/sandbox
+- Controlled demo message endpoint
+- Fake/test checkout link if needed
+
+
+I. MANAGER WHATSAPP CONTROL - PHASE 2
+
+Purpose:
+Hotel staff can update system through WhatsApp.
+
+Commands:
+- Add offline booking
+- Block rooms
+- Change rates
+- Mark payment paid
+- Send receipt
+- Get booking summary
+
+Example:
+Manager: "Block 4 Deluxe rooms tomorrow"
+System: "Done. Deluxe Room availability reduced by 4 for tomorrow."
+
+
+6. LANGUAGES / TRANSLATION
+
+Minimum languages:
+- English: en
+- Hindi: hi
+- Marathi: mr
+
+Priority:
+Guest WhatsApp flow should be multilingual first.
+Admin dashboard can be English-first in MVP.
+
+Language strategy:
+- Admin UI: next-intl with en/hi/mr files
+- Guest bot: detect language and reply in same language
+- If uncertain, ask user to choose language
+- KB should have multilingual answers
+- Confirmation/payment/receipt templates should exist in all 3 languages
+
+Do not translate:
+- Guest names
+- Hotel names
+- Booking IDs
+- Payment amounts
+- Dates unless formatting is required
+- Room names unless hotel provides translated versions
+
+Suggested language selector message:
+Please choose your language:
+1. English
+2. Hindi
+3. Marathi
+
+
+7. ROUTES / API STRUCTURE
+
+Base:
+Frontend: https://app.yourdomain.com
+Backend: https://api.yourdomain.com
+API version: https://api.yourdomain.com/v1
+
+Auth:
+POST   /v1/auth/login
+POST   /v1/auth/logout
+GET    /v1/auth/me
+
+Hotel / Settings:
+GET    /v1/hotel
+PATCH  /v1/hotel
+GET    /v1/settings
+PATCH  /v1/settings
+
+Products:
+GET    /v1/products
+POST   /v1/products
+GET    /v1/products/:productId
+PATCH  /v1/products/:productId
+DELETE /v1/products/:productId
+
+Inventory:
+GET    /v1/inventory
+GET    /v1/inventory/availability
+POST   /v1/inventory/block
+POST   /v1/inventory/unblock
+PATCH  /v1/inventory/rate
+
+Bookings:
+GET    /v1/bookings
+POST   /v1/bookings
+GET    /v1/bookings/:bookingId
+PATCH  /v1/bookings/:bookingId
+DELETE /v1/bookings/:bookingId
+POST   /v1/bookings/:bookingId/confirm
+POST   /v1/bookings/:bookingId/cancel
+POST   /v1/bookings/:bookingId/send-confirmation
+
+Payments:
+GET    /v1/payments
+POST   /v1/payments/create-link
+GET    /v1/payments/:paymentId
+PATCH  /v1/payments/:paymentId/status
+
+Receipts:
+POST   /v1/receipts/generate
+GET    /v1/receipts/:receiptId
+POST   /v1/receipts/:receiptId/send
+
+Knowledge Base:
+GET    /v1/kb
+POST   /v1/kb
+PATCH  /v1/kb/:kbId
+DELETE /v1/kb/:kbId
+POST   /v1/kb/search
+
+WhatsApp:
+POST   /v1/whatsapp/send-message
+POST   /v1/whatsapp/demo-message
+
+Webhooks:
+POST   /webhooks/whatsapp
+POST   /webhooks/razorpay
+
+Manager Chat - Phase 2:
+POST   /v1/manager-chat/parse
+POST   /v1/manager-chat/execute
+GET    /v1/manager-chat/history
+POST   /webhooks/manager-whatsapp
+
+Channel Manager Placeholder:
+GET    /v1/channel-manager/status
+POST   /v1/channel-manager/sync-inventory
+POST   /v1/channel-manager/sync-rates
+POST   /v1/channel-manager/sync-bookings
+GET    /v1/channel-manager/logs
+
+
+8. MINIMUM ROUTES TO BUILD FIRST
+
+POST   /v1/auth/login
+GET    /v1/auth/me
+
+GET    /v1/hotel
+PATCH  /v1/hotel
+
+GET    /v1/products
+POST   /v1/products
+PATCH  /v1/products/:productId
+DELETE /v1/products/:productId
+
+GET    /v1/bookings
+POST   /v1/bookings
+PATCH  /v1/bookings/:bookingId
+POST   /v1/bookings/:bookingId/confirm
+
+GET    /v1/inventory/availability
+POST   /v1/inventory/block
+PATCH  /v1/inventory/rate
+
+POST   /v1/payments/create-link
+PATCH  /v1/payments/:paymentId/status
+
+POST   /v1/receipts/generate
+
+GET    /v1/kb
+POST   /v1/kb
+POST   /v1/kb/search
+
+POST   /v1/whatsapp/demo-message
+
+POST   /webhooks/whatsapp
+POST   /webhooks/razorpay
+
+
+9. TECH STACK
+
+Frontend:
+- Next.js
+- TypeScript
+- Tailwind CSS
+- shadcn/ui
+- next-intl for translations
+
+Backend:
+- Node.js
+- Fastify
+- TypeScript
+- Prisma
+
+Database:
+- Neon Postgres
+
+Auth:
+- Better Auth
+
+Storage:
+- Cloudflare R2
+
+Payments:
+- Razorpay Payment Links / Checkout
+
+WhatsApp:
+- WhatsApp Cloud API
+
+Future jobs:
+- Redis
+- BullMQ
+
+Architecture:
+app.yourdomain.com -> frontend
+api.yourdomain.com/v1 -> backend API
+api.yourdomain.com/webhooks/whatsapp -> WhatsApp webhook
+api.yourdomain.com/webhooks/razorpay -> Razorpay webhook
+
+
+10. DATABASE MODELS - HIGH LEVEL
+
+Core models:
+- User
+- Hotel
+- StaffMember
+- Product
+- ProductTranslation
+- InventoryDay
+- Booking
+- BookingItem
+- Payment
+- Receipt
+- KnowledgeBaseItem
+- KnowledgeBaseTranslation
+- WhatsAppConversation
+- WhatsAppMessage
+- ManagerCommand
+- ChannelSyncLog
+
+Important relationships:
+- One hotel has many products
+- One product has many inventory days
+- One hotel has many bookings
+- One booking has one/many booking items
+- One booking can have one payment
+- One payment can generate one receipt
+- One hotel has many KB items
+- One WhatsApp conversation can create one booking
+
+
+11. UI SCREENS
+
+Required demo screens:
+1. Command Dashboard
+2. Products / Rooms
+3. Bookings
+4. Edit Booking
+5. Payments
+6. Settings
+7. Knowledge Base
+8. WhatsApp Booking Flow
+9. Inventory & Rates Calendar
+
+Most important wow screens:
+- WhatsApp Booking Flow
+- Inventory & Rates Calendar
+
+
+12. DEMO SCRIPT
+
+Step 1:
+Show hotel admin dashboard.
+
+Step 2:
+Show Products page:
+Hotel has rooms and add-ons.
+
+Step 3:
+Show Knowledge Base:
+Hotel has FAQs like check-in time, breakfast, parking, cancellation.
+
+Step 4:
+Show WhatsApp booking flow:
+Guest asks for room availability.
+
+Step 5:
+Bot answers from KB and inventory.
+
+Step 6:
+Guest confirms room.
+
+Step 7:
+System creates booking.
+
+Step 8:
+System generates checkout link.
+
+Step 9:
+Payment is marked paid in demo.
+
+Step 10:
+Receipt and confirmation are generated.
+
+Step 11:
+Dashboard and inventory update.
+
+Step 12:
+Show future channel manager placeholder:
+OTA sync can be connected later.
+
+
+13. WHAT TO UNDER-PROMISE
+
+For first paid development/demo phase, say:
+- Controlled demo flow
+- Sandbox/test WhatsApp or sample endpoint
+- Sandbox/test payment link
+- One hotel flow
+- Not production scale yet
+- Not full PMS yet
+- Not live OTA sync yet
+
+Avoid saying:
+- Fully automated for all OTAs
+- Production-ready for all 3 hotels
+- Complete PMS
+- Guaranteed conversion improvement
+- All WhatsApp templates approved
+- Real-time MMT/Booking.com sync in MVP
+
+
+14. WHAT TO OVER-DELIVER
+
+Even if scope is demo MVP, over-deliver by making:
+- UI very clean
+- Demo flow smooth
+- Receipt generation real
+- Booking ID generation real
+- Inventory update real inside app
+- WhatsApp sample endpoint working
+- Payment link test/sandbox realistic
+- Multilingual sample messages ready
+- One complete demo scenario polished
+
+
+15. MVP SUCCESS CRITERIA
+
+The MVP is successful if a hotel owner understands this in under 2 minutes:
+
+"Guest messages on WhatsApp. The system answers, creates booking, sends payment link, confirms booking, generates receipt, and updates hotel dashboard."
+
+Success metrics during pilot:
+- Number of enquiries handled
+- Number of bookings created
+- Number of payment links generated
+- Number of confirmed bookings
+- Average response time
+- Manual staff time saved
+- Missed leads recovered
+- Guest feedback collected
+
+
+16. FINAL MVP SUMMARY
+
+Phase 1 should deliver:
+Hotel dashboard + products/rooms + calendar inventory + bookings + payment link + receipt + WhatsApp FAQ/booking demo.
+
+Phase 2 should add:
+Manager/staff control through WhatsApp.
+
+Phase 3 should add:
+Channel-manager-ready backend and manual OTA checklist.
+
+Phase 4 should add:
+Actual channel manager integration.
+
+Phase 5 should add:
+Rate/promo intelligence.
+
+The product should feel like:
+A hotel operations command center, not a generic SaaS dashboard.

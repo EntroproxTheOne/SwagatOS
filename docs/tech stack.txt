@@ -1,0 +1,37 @@
+Frontend:
+Next.js + TypeScript + Tailwind CSS + shadcn/ui
+
+Backend:
+Node.js + Fastify + TypeScript
+
+Database:
+Neon Postgres
+
+ORM:
+Prisma
+
+Auth:
+Better Auth
+
+Storage:
+Cloudflare R2
+
+Payments:
+Razorpay Payment Links / Checkout
+
+WhatsApp:
+WhatsApp Cloud API
+
+Architecture:
+app.yourdomain.com → frontend
+api.yourdomain.com → backend API + webhooks
+
+
+
+swagatos/
+  apps/
+    web/       → Next.js frontend
+    api/       → Fastify backend
+  packages/
+    db/        → Prisma schema/client
+    shared/    → shared types/zod schemas

@@ -1,0 +1,9 @@
+Product info:
+Hotel owner gets bookings from OTAs, calls, WhatsApp, and offline. Your system becomes the place where direct bookings, offline bookings, guest communication, payments, and confirmations are managed.
+
+Idea User Personna:
+An independent hotel owner with 10–80 rooms who gets most bookings from OTAs, but wants to increase direct bookings, manage offline/call/WhatsApp enquiries properly, and avoid losing guests because staff replies late or inventory is manually updated.
+
+wedge:We help hotels convert direct enquiries into confirmed bookings and keep inventory updated, starting with WhatsApp
+
+OTAs bring demand. We help you capture and manage direct demand better.

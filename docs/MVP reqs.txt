@@ -1,0 +1,112 @@
+Hotel admin dashboard
+Product / room inventory management
+Add/edit products like rooms, breakfast, airport pickup, late checkout
+WhatsApp enquiry flow
+Booking creation from enquiry
+Payment link / payment status flow
+Receipt / confirmation generation
+Basic hotel settings
+
+
+WhatsApp enquiry → bot collects date/guests → shows available product/room → creates booking → sends payment link → payment done → WhatsApp confirmation sent → admin dashboard updated.
+
+Hotel Dashboard
+   ↓
+Internal Inventory Engine
+   ↓
+Channel Sync Layer
+   ↓
+Channel Manager API
+   ↓
+MMT / Goibibo / Booking.com / Agoda / Expedia / Airbnb
+
+
+
+
+MVP should support:
+
+Add offline booking
+Add phone-call booking
+Add WhatsApp booking
+Generate payment link
+Send confirmation
+Generate receipt
+Update room/product inventory
+Later sync with OTAs
+
+Phase 1: Demo MVP
+
+Goal: pitchable working demo for hotels
+
+Build:
+
+Hotel admin dashboard
+Room/product management
+Manual booking creation/editing
+Payment/checkout link flow
+Receipt + confirmation generation
+Guest WhatsApp sample flow
+Basic hotel knowledge base for FAQs
+
+Flow:
+
+Guest asks on WhatsApp → bot answers FAQ → guides to booking → checkout link generated → booking confirmed → receipt sent → dashboard updated.
+
+WhatsApp/payment can be sandbox or controlled demo.
+
+Phase 2: Manager Control
+
+Goal: hotel staff can manage bookings faster
+
+Add:
+
+Manager/staff WhatsApp number access
+Staff can update booking via chat
+Staff can change price via chat
+Staff can block rooms via chat
+Staff can add offline booking via chat
+
+Example:
+
+“Block 2 Deluxe rooms for 12 July”
+“Change Premium Room price to ₹4500 this weekend”
+“Mark BK1024 as paid”
+
+Phase 3: Channel Manager Ready
+
+Goal: prepare for OTA sync
+
+Add:
+
+Inventory sync structure
+Rate sync structure
+Manual OTA checklist
+“Sync to MMT / Booking.com / Agoda / Airbnb” placeholder
+Offline booking reduces internal availability
+
+No full OTA API yet, but backend should be ready.
+
+Phase 4: Real Channel Manager Integration
+
+Goal: actual OTA automation
+
+Add:
+
+Channex / Zodomus / ChannelRUSH integration
+Push rates + inventory
+Receive OTA bookings
+Prevent overbooking
+Sync availability across platforms
+Phase 5: Rate + Promo Intelligence
+
+Goal: explain why booking value changed
+
+Add:
+
+Compare hotel rate vs OTA booked rate
+Detect discount/promo mismatch
+Show possible reason for reduced payout
+Manage promotions where API supports it
+The simple MVP line
+
+First demo: hotel dashboard + WhatsApp FAQ/booking flow + checkout link + receipt/confirmation. Later: manager WhatsApp control, then OTA/channel manager sync.
