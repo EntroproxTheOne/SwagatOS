@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
@@ -45,19 +46,19 @@ export function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="flex h-screen w-64 shrink-0 flex-col border-r border-border bg-surface">
-      <div className="border-b border-border px-5 py-4">
+    <aside className="flex h-screen w-64 shrink-0 flex-col border-r border-[#29695b] bg-[#00342b] text-white">
+      <div className="border-b border-white/10 px-5 py-4">
         <Link href="/" className="flex items-center gap-3 transition hover:opacity-80">
-          <img src="/brand/swagatos-icon-light.svg" alt="SwagatOS" className="h-9 w-9" />
+          <Image src="/brand/swagatos-icon-light.svg" alt="SwagatOS" width={36} height={36} className="h-9 w-9 rounded-md bg-[#fff9f0]" />
           <div>
-            <div className="text-base font-bold text-primary">SwagatOS</div>
-            <div className="text-xs text-muted">Hotel Operations</div>
+            <div className="font-serif text-lg font-bold text-white">SwagatOS</div>
+            <div className="text-xs text-[#94d3c1]">Hotel command center</div>
           </div>
         </Link>
       </div>
 
       <nav className="flex-1 overflow-y-auto px-3 py-4">
-        <div className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+        <div className="mb-2 px-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[#94d3c1]">
           Operations
         </div>
         <ul className="space-y-1">
@@ -71,8 +72,8 @@ export function Sidebar() {
                   className={cn(
                     "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition",
                     active
-                      ? "bg-primary text-white"
-                      : "text-foreground hover:bg-surface-muted"
+                      ? "bg-[#fff9f0] font-semibold text-[#00342b] shadow-sm"
+                      : "text-white/75 hover:bg-white/10 hover:text-white"
                   )}
                 >
                   <Icon className="h-4 w-4" />
@@ -83,7 +84,7 @@ export function Sidebar() {
           })}
         </ul>
 
-        <div className="mb-2 mt-6 px-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+        <div className="mb-2 mt-6 px-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[#94d3c1]">
           Suite Roadmap
         </div>
         <ul className="space-y-1">
@@ -97,8 +98,8 @@ export function Sidebar() {
                   className={cn(
                     "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition",
                     active
-                      ? "bg-primary-soft/50 text-primary"
-                      : "text-muted hover:bg-surface-muted hover:text-foreground"
+                      ? "bg-[#ffe088] text-[#574500]"
+                      : "text-white/55 hover:bg-white/10 hover:text-white/85"
                   )}
                 >
                   <Icon className="h-4 w-4" />
@@ -111,10 +112,10 @@ export function Sidebar() {
         </ul>
       </nav>
 
-      <div className="border-t border-border p-4">
-        <div className="rounded-lg bg-primary/5 p-3">
-          <div className="text-sm font-semibold text-primary">Need help?</div>
-          <div className="mt-1 text-xs text-muted">Contact support for onboarding.</div>
+      <div className="border-t border-white/10 p-4">
+        <div className="rounded-lg border border-white/10 bg-white/5 p-3">
+          <div className="text-sm font-semibold text-white">Need help?</div>
+          <div className="mt-1 text-xs leading-5 text-[#94d3c1]">Regional onboarding and hotel support.</div>
         </div>
       </div>
     </aside>

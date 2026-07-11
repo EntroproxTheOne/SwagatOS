@@ -1,12 +1,12 @@
 import { cn } from "@/lib/utils";
 
 const styles: Record<string, string> = {
-  success: "bg-[#e7f6ee] text-[#176b4d]",
-  warning: "bg-[#fff2d8] text-[#8a5600]",
-  danger: "bg-[#fde7e7] text-[#9b2c2c]",
-  neutral: "bg-[#ecebea] text-[#4c5350]",
-  info: "bg-[#e8f0fe] text-[#1d4ed8]",
-  primary: "bg-primary-soft/40 text-primary",
+  success: "bg-[#afefdd] text-[#00342b]",
+  warning: "bg-[#ffe088] text-[#574500]",
+  danger: "bg-[#ffdad6] text-[#93000a]",
+  neutral: "bg-[#e7e2d9] text-[#3f4945]",
+  info: "bg-[#dcebe6] text-[#065043]",
+  primary: "bg-[#d5f2e9] text-[#00342b]",
 };
 
 export function StatusChip({
@@ -21,7 +21,7 @@ export function StatusChip({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold",
+        "inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.04em]",
         styles[tone],
         className
       )}

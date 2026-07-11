@@ -75,23 +75,24 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-foreground">Command Dashboard</h1>
-        <p className="text-sm text-muted">What needs action right now at {hotel.name}.</p>
+        <p className="mb-1 text-xs font-bold uppercase tracking-[0.12em] text-[#29695b]">Today&apos;s shift</p>
+        <h1 className="font-serif text-3xl font-bold text-primary">Command Dashboard</h1>
+        <p className="mt-1 text-sm text-muted">What needs action right now at {hotel.name}.</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
-          { label: "Today's Bookings", value: String(todayBookings || bookings.length), icon: Package },
-          { label: "Pending Payments", value: String(pendingPayments.length), icon: CreditCard },
-          { label: "Active Products", value: String(products.length), icon: BedDouble },
-          { label: "Collected Revenue", value: formatINR(revenue), icon: CreditCard },
+          { label: "Today's Bookings", value: String(todayBookings || bookings.length), icon: Package, tone: "bg-[#d5f2e9] text-[#00342b]" },
+          { label: "Pending Payments", value: String(pendingPayments.length), icon: CreditCard, tone: "bg-[#ffe088] text-[#574500]" },
+          { label: "Active Products", value: String(products.length), icon: BedDouble, tone: "bg-[#e7e2d9] text-[#3f4945]" },
+          { label: "Collected Revenue", value: formatINR(revenue), icon: CreditCard, tone: "bg-[#00342b] text-white" },
         ].map((stat) => (
-          <Card key={stat.label} className="flex items-start justify-between">
+          <Card key={stat.label} className="flex items-start justify-between border-t-[3px] border-t-[#29695b]">
             <div>
               <CardDescription>{stat.label}</CardDescription>
-              <div className="mt-2 text-3xl font-bold text-primary">{stat.value}</div>
+              <div className="mt-2 font-serif text-3xl font-bold text-primary">{stat.value}</div>
             </div>
-            <div className="rounded-md bg-primary/10 p-2 text-primary">
+            <div className={"rounded-md p-2 " + stat.tone}>
               <stat.icon className="h-5 w-5" />
             </div>
           </Card>

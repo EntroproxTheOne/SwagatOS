@@ -1,931 +1,430 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
+  BarChart3,
   BedDouble,
-  BookOpen,
+  Building2,
   CalendarCheck2,
-  CalendarRange,
-  CheckCircle2,
-  ConciergeBell,
+  Check,
+  ChevronDown,
+  CircleCheck,
   CreditCard,
-  Globe2,
+  Headphones,
+  Hotel,
+  House,
   LayoutDashboard,
-  LayoutTemplate,
-  LineChart,
+  Menu,
   MessageCircle,
-  Network,
-  ReceiptText,
-  Settings,
+  Send,
   Sparkles,
-  UtensilsCrossed,
+  X,
   type LucideIcon,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { ScrollReveal } from "@/components/marketing/scroll-reveal";
 import { cn } from "@/lib/utils";
 
-type FeatureSection = {
-  id: string;
-  icon: LucideIcon;
-  suiteName: string;
+const bookingSteps = [
+  {
+    label: "Enquiry",
+    title: "Enquiry received",
+    guest: "Hi, I need a Deluxe room for 2 nights this weekend.",
+    reply: "Namaste Rahul! A Deluxe room is available with breakfast.",
+    status: "New enquiry",
+    room: "Deluxe Room",
+    dates: "18-20 July",
+    total: "INR 5,600",
+  },
+  {
+    label: "Availability",
+    title: "Availability checked",
+    guest: "Is it available for two adults?",
+    reply: "Yes. We have 3 Deluxe rooms left at INR 2,500 per night.",
+    status: "Room held",
+    room: "Deluxe Room",
+    dates: "18-20 July",
+    total: "INR 5,600",
+  },
+  {
+    label: "Payment",
+    title: "Payment pending",
+    guest: "Please reserve it for me.",
+    reply: "Done. Booking BK-1024 is on hold. Your secure payment link is ready.",
+    status: "Link sent",
+    room: "Deluxe Room",
+    dates: "18-20 July",
+    total: "INR 5,600",
+  },
+  {
+    label: "Confirmed",
+    title: "Booking confirmed",
+    guest: "Payment completed.",
+    reply: "Thank you, Rahul. Your stay is confirmed and the receipt is ready.",
+    status: "Confirmed",
+    room: "Deluxe Room",
+    dates: "18-20 July",
+    total: "INR 5,600",
+  },
+];
+
+type MenuItem = {
   title: string;
-  tagline: string;
   description: string;
-  bullets: string[];
-  phase: "now" | "next";
-  accent: "teal" | "gold" | "sage";
-  mock: {
-    label: string;
-    rows: { label: string; value: string; highlight?: boolean }[];
-  };
+  href: string;
+  icon: LucideIcon;
 };
 
-const flowSteps = [
-  "Guest asks on WhatsApp",
-  "Bot answers from hotel knowledge base",
-  "Availability and rates are checked",
-  "Booking is created",
-  "Payment link is sent",
-  "Receipt and confirmation are generated",
-  "Dashboard and inventory update",
+const navigation: Record<string, MenuItem[]> = {
+  Platform: [
+    { title: "Command center", description: "Today\'s hotel operations in one calm view.", href: "#demo", icon: LayoutDashboard },
+    { title: "WhatsApp bookings", description: "Turn conversations into confirmed stays.", href: "#journey", icon: MessageCircle },
+    { title: "Payments", description: "Send links and reconcile every booking.", href: "#demo", icon: CreditCard },
+  ],
+  Solutions: [
+    { title: "Independent hotels", description: "Run lean teams without enterprise complexity.", href: "#hotel-work", icon: Hotel },
+    { title: "Resorts", description: "Coordinate rooms, activities, and guest requests.", href: "#hotel-work", icon: Building2 },
+    { title: "Homestays", description: "Automate repetitive guest conversations.", href: "#hotel-work", icon: House },
+  ],
+  Products: [
+    { title: "Swagat Starter", description: "The essentials for WhatsApp-first operations.", href: "#suite", icon: MessageCircle },
+    { title: "Swagat Pro", description: "Revenue and workflow tools for growing hotels.", href: "#suite", icon: BarChart3 },
+    { title: "Swagat Enterprise", description: "Multi-property controls and custom reporting.", href: "#suite", icon: Building2 },
+  ],
+  Resources: [
+    { title: "Hotel workflows", description: "See the complete guest-to-booking journey.", href: "#hotel-work", icon: CalendarCheck2 },
+    { title: "Regional support", description: "Onboarding and support in Indian languages.", href: "#support", icon: Headphones },
+    { title: "Book a demo", description: "Walk through SwagatOS with our team.", href: "mailto:sales@swagatos.app", icon: Send },
+  ],
+};
+
+const journey = [
+  { icon: MessageCircle, title: "Guest message", text: "A guest asks about a room on WhatsApp." },
+  { icon: Sparkles, title: "AI reply", text: "A fast answer uses your hotel knowledge." },
+  { icon: BedDouble, title: "Availability", text: "Live inventory confirms room and rate." },
+  { icon: CreditCard, title: "Payment", text: "A secure checkout link is sent in chat." },
+  { icon: CircleCheck, title: "Confirmation", text: "Receipt, booking, and inventory update." },
 ];
 
-const platformStats = [
-  { value: "< 2 min", label: "to answer a WhatsApp enquiry" },
-  { value: "1 screen", label: "for bookings, pay & inventory" },
-  { value: "UPI + card", label: "payment links out of the box" },
-  { value: "Hindi · English", label: "guest-facing replies" },
-];
-
-const valuePillars = [
+const plans = [
   {
-    title: "Stop losing bookings in chat",
-    text: "Guests ask on WhatsApp at all hours. SwagatOS pulls availability, rates, and hotel policies into every reply — so staff respond with facts, not guesswork.",
-  },
-  {
-    title: "Keep inventory honest",
-    text: "When a room is booked, the calendar updates. When payment lands, the receipt is ready. No more updating three spreadsheets after one phone call.",
-  },
-  {
-    title: "Built for Indian hotels",
-    text: "INR pricing, UPI-friendly payment links, multilingual guest messaging, and workflows sized for 10–80 room independent properties — not enterprise chains.",
-  },
-];
-
-const featureSections: FeatureSection[] = [
-  {
-    id: "dashboard",
-    icon: LayoutDashboard,
-    suiteName: "Swagat Desk",
-    title: "Command Dashboard",
-    tagline: "What needs action right now",
-    description:
-      "Start every shift knowing what matters. See today's check-ins, pending payments, recent bookings, and staff notes without opening five different tools.",
-    bullets: [
-      "Today's arrivals and departures at a glance",
-      "Pending payment follow-ups surfaced automatically",
-      "Recent bookings and enquiry activity",
-      "One-click jump to bookings, inventory, or WhatsApp",
-    ],
-    phase: "now",
-    accent: "teal",
-    mock: {
-      label: "Morning briefing",
-      rows: [
-        { label: "Check-ins today", value: "6 guests", highlight: true },
-        { label: "Pending payments", value: "₹24,500" },
-        { label: "New enquiries", value: "12 since 8 AM" },
-        { label: "Rooms blocked", value: "2 offline" },
-      ],
-    },
-  },
-  {
-    id: "bookings",
-    icon: CalendarCheck2,
-    suiteName: "Swagat Desk",
-    title: "Bookings",
-    tagline: "Reservations from every channel",
-    description:
-      "Create and manage bookings from WhatsApp, phone, walk-in, or offline demand. Every reservation links to inventory, payments, and receipts in one record.",
-    bullets: [
-      "Create bookings with room, dates, and add-ons",
-      "Track status from enquiry to confirmed stay",
-      "Attach guest details and special requests",
-      "Cancel or modify with inventory rollback",
-    ],
-    phase: "now",
-    accent: "gold",
-    mock: {
-      label: "Active reservation",
-      rows: [
-        { label: "Booking", value: "BK-1024", highlight: true },
-        { label: "Guest", value: "Priya Sharma" },
-        { label: "Stay", value: "2 nights · Deluxe" },
-        { label: "Status", value: "Payment link sent" },
-      ],
-    },
-  },
-  {
-    id: "products",
-    icon: BedDouble,
-    suiteName: "Swagat Desk",
-    title: "Products & Rooms",
-    tagline: "Rooms, add-ons, and services",
-    description:
-      "Define every bookable product — Deluxe Rooms, Premium Suites, breakfast, airport pickup, late checkout — with pricing rules staff can trust.",
-    bullets: [
-      "Room types with capacity and amenities",
-      "Add-on services bundled into bookings",
-      "Base rates and seasonal overrides",
-      "Multilingual product names for guests",
-    ],
-    phase: "now",
-    accent: "sage",
-    mock: {
-      label: "Product catalog",
-      rows: [
-        { label: "Deluxe Room", value: "₹4,500 / night", highlight: true },
-        { label: "Premium Room", value: "₹6,200 / night" },
-        { label: "Breakfast add-on", value: "₹350 / guest" },
-        { label: "Airport pickup", value: "₹1,200 flat" },
-      ],
-    },
-  },
-  {
-    id: "inventory",
-    icon: CalendarRange,
-    suiteName: "Swagat Desk",
-    title: "Inventory & Rates",
-    tagline: "Tape-chart control",
-    description:
-      "Update room availability and nightly rates in a calendar matrix. Block rooms for offline demand and stop double-booking before it happens.",
-    bullets: [
-      "Matrix view across room types and dates",
-      "Block inventory for phone or walk-in holds",
-      "Rate overrides for weekends and events",
-      "Instant sync with booking creation",
-    ],
-    phase: "now",
-    accent: "teal",
-    mock: {
-      label: "Weekend matrix",
-      rows: [
-        { label: "Fri · Deluxe", value: "3 available", highlight: true },
-        { label: "Sat · Deluxe", value: "1 available" },
-        { label: "Sun · Premium", value: "Sold out" },
-        { label: "Rate override", value: "+15% weekend" },
-      ],
-    },
-  },
-  {
-    id: "payments",
-    icon: CreditCard,
-    suiteName: "Swagat Pay",
-    title: "Payments",
-    tagline: "Links, status, and reconciliation",
-    description:
-      "Generate checkout links, track pending and paid transactions, mark payments manually, and connect payment status directly to each booking.",
-    bullets: [
-      "One-click payment link generation",
-      "Pending, paid, and failed status tracking",
-      "Manual payment marking for cash or UPI",
-      "Amount tied to booking and receipt",
-    ],
-    phase: "now",
-    accent: "gold",
-    mock: {
-      label: "Payment tracker",
-      rows: [
-        { label: "BK-1024", value: "₹9,000 pending", highlight: true },
-        { label: "BK-1021", value: "₹6,400 paid" },
-        { label: "Link expires", value: "24 hours" },
-        { label: "Method", value: "UPI / Card" },
-      ],
-    },
-  },
-  {
-    id: "receipts",
-    icon: ReceiptText,
-    suiteName: "Swagat Pay",
-    title: "Receipts",
-    tagline: "Proof guests can trust",
-    description:
-      "Clean receipt pages with guest, stay, room, add-ons, amount, payment method, and cancellation details — ready to share on WhatsApp.",
-    bullets: [
-      "Branded receipt pages per hotel",
-      "Line items for room and add-ons",
-      "Payment and cancellation policy shown",
-      "Shareable link for guest confirmation",
-    ],
-    phase: "now",
-    accent: "sage",
-    mock: {
-      label: "Receipt preview",
-      rows: [
-        { label: "Hotel Sunrise Palace", value: "Confirmed", highlight: true },
-        { label: "Room total", value: "₹8,100" },
-        { label: "Add-ons", value: "₹900" },
-        { label: "Grand total", value: "₹9,000" },
-      ],
-    },
-  },
-  {
-    id: "knowledge-base",
-    icon: BookOpen,
-    suiteName: "Swagat Sarthi",
-    title: "Knowledge Base",
-    tagline: "Hotel answers on autopilot",
-    description:
-      "Store FAQs for check-in, breakfast, parking, cancellation, pickup, and policies. Power multilingual WhatsApp responses without retyping the same answers.",
-    bullets: [
-      "Structured FAQ categories per hotel",
-      "Policies for cancellation and check-in",
-      "Multilingual snippets for guests",
-      "Feeds directly into WhatsApp flow",
-    ],
-    phase: "now",
-    accent: "teal",
-    mock: {
-      label: "FAQ library",
-      rows: [
-        { label: "Check-in time", value: "2:00 PM", highlight: true },
-        { label: "Breakfast", value: "7–10 AM included" },
-        { label: "Parking", value: "Free on-site" },
-        { label: "Cancellation", value: "48h free cancel" },
-      ],
-    },
-  },
-  {
-    id: "whatsapp",
+    name: "Swagat Starter",
+    note: "For independent hotels replacing repetitive front-desk work.",
     icon: MessageCircle,
-    suiteName: "Swagat Sarthi",
-    title: "WhatsApp Booking Flow",
-    tagline: "Enquiry to confirmed stay",
-    description:
-      "Turn a WhatsApp message into a booking, checkout link, receipt, and confirmation while staff sees the full journey on one timeline.",
-    bullets: [
-      "Guest enquiry captured automatically",
-      "Availability and rates checked in flow",
-      "Booking created with payment link sent",
-      "Confirmation and receipt delivered",
-    ],
-    phase: "now",
-    accent: "gold",
-    mock: {
-      label: "Live conversation",
-      rows: [
-        { label: "Guest", value: "Deluxe for 2 nights?", highlight: true },
-        { label: "Bot", value: "Available · ₹9,000 total" },
-        { label: "Action", value: "Booking BK-1024 created" },
-        { label: "Sent", value: "Payment link + receipt" },
-      ],
-    },
+    features: ["WhatsApp auto-replies", "Instant payment links", "Centralized booking history"],
   },
   {
-    id: "settings",
-    icon: Settings,
-    suiteName: "Swagat Desk",
-    title: "Settings",
-    tagline: "Hotel profile and team",
-    description:
-      "Keep hotel details, team roles, booking preferences, and payment integration status organized so every staff member works from the same source of truth.",
-    bullets: [
-      "Hotel profile, address, and contact",
-      "Team members with role-based access",
-      "Booking and payment preferences",
-      "Integration status at a glance",
-    ],
-    phase: "now",
-    accent: "sage",
-    mock: {
-      label: "Hotel profile",
-      rows: [
-        { label: "Property", value: "Sunrise Palace", highlight: true },
-        { label: "Rooms", value: "24 keys" },
-        { label: "Team", value: "4 staff accounts" },
-        { label: "Payments", value: "Razorpay connected" },
-      ],
-    },
+    name: "Swagat Pro",
+    note: "For growing boutique properties and busy hotel teams.",
+    icon: BedDouble,
+    featured: true,
+    features: ["Everything in Starter", "Channel manager sync", "Smart room allocation", "Staff task management"],
   },
   {
-    id: "setu",
-    icon: Network,
-    suiteName: "Swagat Setu",
-    title: "Channel Manager",
-    tagline: "OTA distribution bridge",
-    description:
-      "Sync rates, inventory, and bookings across MMT, Goibibo, Booking.com, Agoda, Expedia, Airbnb, and similar channels — one inventory truth for every listing.",
-    bullets: [
-      "Two-way sync with major OTAs",
-      "Rate parity rules across channels",
-      "Booking import into Swagat Desk",
-      "Stop overbooking across listings",
-    ],
-    phase: "next",
-    accent: "teal",
-    mock: {
-      label: "Channel sync",
-      rows: [
-        { label: "MakeMyTrip", value: "Rates synced", highlight: true },
-        { label: "Booking.com", value: "Inventory synced" },
-        { label: "Goibibo", value: "2 new bookings" },
-        { label: "Parity check", value: "All clear" },
-      ],
-    },
-  },
-  {
-    id: "direct",
-    icon: Globe2,
-    suiteName: "Swagat Direct",
-    title: "Direct Booking Engine",
-    tagline: "Commission-free reservations",
-    description:
-      "Give hotels a direct booking link with live availability, room selection, and mobile-first checkout — built for guests who find you on Google or Instagram.",
-    bullets: [
-      "Embeddable booking widget",
-      "Real-time availability from inventory",
-      "Mobile checkout with UPI support",
-      "Connects to Swagat Pay receipts",
-    ],
-    phase: "next",
-    accent: "gold",
-    mock: {
-      label: "Direct booking",
-      rows: [
-        { label: "sunrisepalace.in/book", value: "Live", highlight: true },
-        { label: "Conversion", value: "18% this week" },
-        { label: "Avg. booking", value: "₹7,200" },
-        { label: "Commission saved", value: "₹12,400" },
-      ],
-    },
-  },
-  {
-    id: "reception",
-    icon: ConciergeBell,
-    suiteName: "Swagat Reception",
-    title: "Front Desk Operations",
-    tagline: "Check-in to check-out",
-    description:
-      "Lightweight PMS workflows for front desk — guest check-in, room allocation, stay lifecycle, and check-out without the complexity of legacy systems.",
-    bullets: [
-      "Digital check-in and ID capture",
-      "Room assignment on arrival",
-      "In-stay notes and requests",
-      "Express check-out with folio",
-    ],
-    phase: "next",
-    accent: "sage",
-    mock: {
-      label: "Front desk queue",
-      rows: [
-        { label: "Arriving 2 PM", value: "4 guests", highlight: true },
-        { label: "Room 204", value: "Ready · Deluxe" },
-        { label: "Late checkout", value: "Room 118 approved" },
-        { label: "Departing", value: "2 by noon" },
-      ],
-    },
-  },
-  {
-    id: "drishti",
-    icon: LineChart,
-    suiteName: "Swagat Drishti",
-    title: "Revenue & Insights",
-    tagline: "See what drives bookings",
-    description:
-      "Explain rate changes, booking value movement, guest feedback, and promo mismatch signals in plain language — not spreadsheet archaeology.",
-    bullets: [
-      "RevPAR and occupancy trends",
-      "Channel contribution breakdown",
-      "Guest sentiment from feedback",
-      "Rate change recommendations",
-    ],
-    phase: "next",
-    accent: "teal",
-    mock: {
-      label: "Weekly insight",
-      rows: [
-        { label: "Occupancy", value: "78% ↑ 12%", highlight: true },
-        { label: "ADR", value: "₹5,100" },
-        { label: "Top channel", value: "WhatsApp direct" },
-        { label: "Alert", value: "Weekend underpriced" },
-      ],
-    },
-  },
-  {
-    id: "bhoj",
-    icon: UtensilsCrossed,
-    suiteName: "Swagat Bhoj",
-    title: "Restaurant POS",
-    tagline: "F&B connected to stays",
-    description:
-      "Restaurant orders, kitchen tickets, room service, and F&B billing linked to guest rooms — so the front desk always knows what's on tab.",
-    bullets: [
-      "Table and room service orders",
-      "Kitchen display tickets",
-      "Charge to room folio",
-      "Daily F&B revenue summary",
-    ],
-    phase: "next",
-    accent: "gold",
-    mock: {
-      label: "Kitchen board",
-      rows: [
-        { label: "Table 7", value: "2× Masala Dosa", highlight: true },
-        { label: "Room 204", value: "Room service · ₹680" },
-        { label: "Prep time", value: "12 min avg" },
-        { label: "Today's F&B", value: "₹18,400" },
-      ],
-    },
-  },
-  {
-    id: "sites",
-    icon: LayoutTemplate,
-    suiteName: "Swagat Sites",
-    title: "Hotel Website Builder",
-    tagline: "Your brand, bookable online",
-    description:
-      "Launch a mobile-friendly hotel website with room pages, amenities, gallery, local SEO, and direct booking hooks — no agency required.",
-    bullets: [
-      "Template-based hotel websites",
-      "Room pages with live rates",
-      "Gallery, amenities, and location",
-      "SEO and Swagat Direct integration",
-    ],
-    phase: "next",
-    accent: "sage",
-    mock: {
-      label: "Site builder",
-      rows: [
-        { label: "sunrisepalace.in", value: "Published", highlight: true },
-        { label: "Pages", value: "Rooms · Dining · Gallery" },
-        { label: "Mobile score", value: "94 / 100" },
-        { label: "Book CTA", value: "Swagat Direct linked" },
-      ],
-    },
+    name: "Swagat Enterprise",
+    note: "For multi-property groups that need visibility and control.",
+    icon: BarChart3,
+    features: ["Multi-property dashboard", "Custom financial reports", "Dedicated account manager"],
   },
 ];
 
-const navLinks = featureSections.map((f) => ({
-  id: f.id,
-  label: f.title.split(" ")[0] === "Knowledge" ? "KB" : f.title.split(" ")[0],
-}));
+function Header() {
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
 
-const accentStyles = {
-  teal: {
-    chip: "bg-primary/10 text-primary",
-    glow: "from-primary/20 via-primary-soft/30 to-transparent",
-    icon: "bg-primary text-white",
-    bar: "from-primary via-primary-soft to-primary",
-  },
-  gold: {
-    chip: "bg-accent/25 text-accent-fg",
-    glow: "from-accent/25 via-accent/10 to-transparent",
-    icon: "bg-accent text-accent-fg",
-    bar: "from-accent via-accent/60 to-primary-soft",
-  },
-  sage: {
-    chip: "bg-primary-soft/40 text-primary",
-    glow: "from-primary-soft/30 via-primary-soft/10 to-transparent",
-    icon: "bg-primary-soft text-primary",
-    bar: "from-primary-soft via-primary/40 to-accent",
-  },
-};
-
-function FeatureMockPanel({ feature }: { feature: FeatureSection }) {
-  const styles = accentStyles[feature.accent];
-  const Icon = feature.icon;
+  useEffect(() => {
+    const close = (event: MouseEvent) => {
+      if (headerRef.current && !headerRef.current.contains(event.target as Node)) setOpenMenu(null);
+    };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, []);
 
   return (
-    <div className="relative">
-      <div className={cn("pointer-events-none absolute -inset-4 rounded-3xl bg-gradient-to-br opacity-80 blur-2xl", styles.glow)} />
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-surface shadow-xl">
-        <div className={cn("h-1.5 w-full bg-gradient-to-r", styles.bar)} />
-        <div className="flex items-center justify-between border-b border-border px-5 py-4">
-          <div className="flex items-center gap-3">
-            <div className={cn("flex h-10 w-10 items-center justify-center rounded-xl", styles.icon)}>
-              <Icon className="h-5 w-5" />
+    <header ref={headerRef} className="sticky top-0 z-50 border-b border-[#e7e2d9] bg-[#fff9f0]/95 backdrop-blur-xl">
+      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-5 lg:px-8">
+        <Link href="/" className="flex items-center gap-2.5 text-[#00342b]">
+          <Image src="/brand/swagatos-icon-light.svg" alt="SwagatOS" width={34} height={34} className="h-8 w-8 rounded-md" priority />
+          <span className="font-serif text-xl font-bold sm:text-2xl">Swagat platform</span>
+        </Link>
+
+        <nav className="hidden h-full items-center gap-7 md:flex" aria-label="Main navigation">
+          {Object.keys(navigation).map((label) => (
+            <button
+              key={label}
+              type="button"
+              onClick={() => setOpenMenu((current) => (current === label ? null : label))}
+              className={cn(
+                "flex h-full items-center gap-1 border-b-2 px-1 text-sm transition",
+                openMenu === label
+                  ? "border-[#00342b] font-semibold text-[#00342b]"
+                  : "border-transparent text-[#3f4945] hover:text-[#00342b]"
+              )}
+              aria-expanded={openMenu === label}
+            >
+              {label}
+              <ChevronDown className={cn("h-4 w-4 transition", openMenu === label && "rotate-180")} />
+            </button>
+          ))}
+        </nav>
+
+        <div className="hidden items-center gap-4 md:flex">
+          <Link href="/login" className="text-sm font-medium text-[#00342b] hover:underline">Log in</Link>
+          <a href="mailto:sales@swagatos.app" className="rounded-lg bg-[#00342b] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(0,77,64,0.12)] transition hover:bg-[#004d40]">Book Demo</a>
+        </div>
+
+        <button
+          type="button"
+          className="grid h-10 w-10 place-items-center rounded-lg border border-[#bfc9c4] text-[#00342b] md:hidden"
+          onClick={() => setMobileOpen((value) => !value)}
+          aria-label={mobileOpen ? "Close menu" : "Open menu"}
+        >
+          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
+      </div>
+
+      {openMenu && (
+        <div className="absolute left-0 right-0 top-full hidden border-b border-[#d8d2c9] bg-white shadow-[0_16px_32px_rgba(0,52,43,0.10)] md:block">
+          <div className="mx-auto grid max-w-[1080px] grid-cols-[220px_1fr] gap-8 px-8 py-7">
+            <div className="border-r border-[#e7e2d9] pr-8">
+              <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#29695b]">Explore</p>
+              <h2 className="mt-2 font-serif text-3xl font-bold text-[#00342b]">{openMenu}</h2>
+              <p className="mt-3 text-sm leading-6 text-[#59635f]">Tools shaped around the way independent Indian hotels actually work.</p>
             </div>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted">{feature.suiteName}</p>
-              <p className="font-bold text-foreground">{feature.mock.label}</p>
+            <div className="grid grid-cols-3 gap-3">
+              {navigation[openMenu].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <a key={item.title} href={item.href} onClick={() => setOpenMenu(null)} className="group rounded-lg border border-[#e0d7c6] p-4 transition hover:border-[#94d3c1] hover:bg-[#f9f3ea]">
+                    <Icon className="h-5 w-5 text-[#29695b]" />
+                    <p className="mt-4 font-semibold text-[#00342b]">{item.title}</p>
+                    <p className="mt-1 text-sm leading-5 text-[#59635f]">{item.description}</p>
+                  </a>
+                );
+              })}
             </div>
           </div>
-          <span className="text-xs text-muted">{feature.suiteName}</span>
         </div>
-        <div className="space-y-2 p-5">
-          {feature.mock.rows.map((row) => (
-            <div
-              key={row.label}
-              className={cn(
-                "flex items-center justify-between rounded-lg px-4 py-3 text-sm transition",
-                row.highlight ? "bg-primary/5 font-semibold text-primary" : "bg-surface-muted text-foreground"
-              )}
-            >
-              <span className="text-muted">{row.label}</span>
-              <span>{row.value}</span>
-            </div>
-          ))}
+      )}
+
+      {mobileOpen && (
+        <div className="border-t border-[#e7e2d9] bg-white px-5 py-5 shadow-xl md:hidden">
+          <div className="grid gap-2">
+            {Object.entries(navigation).map(([label, items]) => (
+              <a key={label} href={items[0].href} onClick={() => setMobileOpen(false)} className="flex items-center justify-between border-b border-[#eee8df] py-3 font-semibold text-[#00342b]">
+                {label}<ArrowRight className="h-4 w-4" />
+              </a>
+            ))}
+          </div>
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            <Link href="/login" className="rounded-lg border border-[#00342b] px-4 py-3 text-center text-sm font-semibold text-[#00342b]">Log in</Link>
+            <a href="mailto:sales@swagatos.app" className="rounded-lg bg-[#00342b] px-4 py-3 text-center text-sm font-semibold text-white">Book Demo</a>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}
+
+function CommandCenter() {
+  const [activeStep, setActiveStep] = useState(0);
+  const current = bookingSteps[activeStep];
+
+  return (
+    <div id="demo" className="scroll-mt-28">
+      <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {bookingSteps.map((step, index) => (
+          <button
+            key={step.label}
+            type="button"
+            onClick={() => setActiveStep(index)}
+            className={cn(
+              "rounded-lg border px-3 py-2.5 text-xs font-semibold transition sm:text-sm",
+              activeStep === index
+                ? "border-[#00342b] bg-[#00342b] text-white"
+                : "border-[#bfc9c4] bg-white text-[#3f4945] hover:border-[#00342b]"
+            )}
+          >
+            {index + 1}. {step.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid gap-4 rounded-2xl bg-[#f9f3ea] p-4 shadow-[0_4px_16px_rgba(0,77,64,0.08)] md:p-6 lg:grid-cols-[1fr_0.86fr_1fr] lg:gap-6">
+        <div className="flex min-h-[390px] flex-col overflow-hidden rounded-xl border border-[#bfc9c4] bg-white">
+          <div className="flex items-center gap-3 bg-[#00342b] p-4 text-white">
+            <div className="grid h-10 w-10 place-items-center rounded-full bg-[#f3ede4] font-semibold text-[#00342b]">R</div>
+            <div><p className="text-sm font-semibold">Rahul Sharma</p><p className="text-xs text-white/70">Online on WhatsApp</p></div>
+            <MessageCircle className="ml-auto h-5 w-5 text-[#fed65b]" />
+          </div>
+          <div className="flex flex-1 flex-col gap-4 bg-[#efeae2] p-4">
+            <div className="max-w-[82%] rounded-lg rounded-tl-none bg-white p-3 text-sm leading-6 shadow-sm">{current.guest}</div>
+            <div className="ml-auto max-w-[82%] rounded-lg rounded-tr-none bg-[#d9fdd3] p-3 text-sm leading-6 shadow-sm">{current.reply}</div>
+            <div className="mt-auto flex items-center gap-2 text-xs text-[#59635f]"><span className="h-2 w-2 rounded-full bg-[#29695b]" />Synced with hotel inventory</div>
+          </div>
+          <div className="flex gap-2 border-t border-[#bfc9c4] bg-white p-3">
+            <div className="flex h-10 flex-1 items-center rounded-full bg-[#f9f3ea] px-4 text-sm text-[#707975]">Type a message...</div>
+            <button type="button" onClick={() => setActiveStep((step) => Math.min(step + 1, bookingSteps.length - 1))} className="grid h-10 w-10 place-items-center rounded-full bg-[#00342b] text-white" aria-label="Advance demo"><Send className="h-4 w-4" /></button>
+          </div>
+        </div>
+
+        <div className="flex min-h-[390px] flex-col justify-center rounded-xl border border-[#bfc9c4] bg-white p-7">
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#29695b]">Live booking flow</p>
+          <h3 className="mt-2 font-serif text-2xl font-bold text-[#00342b]">{current.title}</h3>
+          <div className="relative mt-8 space-y-8 border-l-2 border-[#e7e2d9] pl-7">
+            {bookingSteps.map((step, index) => (
+              <button key={step.label} type="button" onClick={() => setActiveStep(index)} className="relative block text-left">
+                <span className={cn("absolute -left-[37px] top-0.5 grid h-4 w-4 place-items-center rounded-full ring-4 ring-white", index <= activeStep ? "bg-[#00342b]" : "bg-[#e7e2d9]")} />
+                <span className={cn("text-sm font-semibold", index === activeStep ? "text-[#735c00]" : index < activeStep ? "text-[#00342b]" : "text-[#707975]")}>{step.title}</span>
+                {index === activeStep && <span className="mt-2 block w-fit rounded bg-[#ffe088] px-2 py-1 text-xs font-medium text-[#574500]">{current.status}</span>}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex min-h-[390px] flex-col rounded-xl border border-[#bfc9c4] bg-white p-6">
+          <div className="flex items-start justify-between border-b border-[#bfc9c4] pb-4">
+            <div><p className="font-serif text-2xl font-bold text-[#00342b]">Booking summary</p><p className="mt-1 text-xs text-[#707975]">BK-1024</p></div>
+            <span className={cn("rounded-full px-2.5 py-1 text-xs font-bold", activeStep === 3 ? "bg-[#afefdd] text-[#00342b]" : "bg-[#ffe088] text-[#574500]")}>{current.status}</span>
+          </div>
+          <dl className="mt-5 space-y-4 text-sm">
+            <div className="flex justify-between gap-4"><dt className="text-[#59635f]">Guest</dt><dd className="font-medium">Rahul Sharma</dd></div>
+            <div className="flex justify-between gap-4"><dt className="text-[#59635f]">Room</dt><dd className="font-medium">{current.room}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="text-[#59635f]">Stay</dt><dd className="font-medium">{current.dates}</dd></div>
+            <div className="flex justify-between gap-4 border-t border-dashed border-[#bfc9c4] pt-4"><dt className="font-bold text-[#00342b]">Total due</dt><dd className="text-lg font-bold text-[#00342b]">{current.total}</dd></div>
+          </dl>
+          <button type="button" onClick={() => setActiveStep(3)} className="mt-auto flex w-full items-center justify-center gap-2 rounded-lg bg-[#00342b] py-3 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(0,77,64,0.12)]">
+            {activeStep === 3 ? <><Check className="h-4 w-4" /> Payment received</> : <><CreditCard className="h-4 w-4" /> Pay now</>}
+          </button>
         </div>
       </div>
     </div>
   );
 }
 
-export function HomePage() {
-  const [activeSection, setActiveSection] = useState("dashboard");
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    const ids = featureSections.map((f) => f.id);
-    const observers = ids.map((id) => {
-      const el = document.getElementById(id);
-      if (!el) return null;
-      const observer = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting) setActiveSection(id);
-        },
-        { threshold: 0.35, rootMargin: "-20% 0px -55% 0px" }
-      );
-      observer.observe(el);
-      return observer;
-    });
-
-    return () => observers.forEach((o) => o?.disconnect());
-  }, []);
-
+function SectionHeading({ eyebrow, title, text }: { eyebrow?: string; title: string; text: string }) {
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header
-        className={cn(
-          "sticky top-0 z-50 border-b transition-all duration-300",
-          scrolled ? "border-border bg-surface/95 shadow-sm backdrop-blur-md" : "border-transparent bg-transparent"
-        )}
-      >
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-3">
-          <Link href="/" className="flex shrink-0 items-center gap-3 transition hover:opacity-80">
-            <img src="/brand/swagatos-icon-light.svg" alt="SwagatOS" className="h-9 w-9" />
-            <span className="text-lg font-bold text-primary">SwagatOS</span>
-          </Link>
+    <div className="mx-auto max-w-2xl text-center">
+      {eyebrow && <p className="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-[#29695b]">{eyebrow}</p>}
+      <h2 className="font-serif text-3xl font-bold leading-tight text-[#00342b] sm:text-4xl">{title}</h2>
+      <p className="mt-4 text-base leading-7 text-[#59635f]">{text}</p>
+    </div>
+  );
+}
 
-          <nav className="hidden items-center gap-1 overflow-x-auto lg:flex">
-            {navLinks.slice(0, 8).map((link) => (
-              <a
-                key={link.id}
-                href={`#${link.id}`}
-                className={cn(
-                  "rounded-full px-3 py-1.5 text-xs font-semibold transition",
-                  activeSection === link.id
-                    ? "bg-primary text-white"
-                    : "text-muted hover:bg-surface-muted hover:text-foreground"
-                )}
-              >
-                {link.label}
-              </a>
-            ))}
-            <a
-              href="#setu"
-              className="rounded-full px-3 py-1.5 text-xs font-semibold text-muted hover:bg-surface-muted hover:text-foreground"
-            >
-              More
-            </a>
-          </nav>
-
-          <div className="flex shrink-0 items-center gap-2">
-            <Link href="/login">
-              <Button variant="outline" size="sm">
-                Log in
-              </Button>
-            </Link>
-            <a href="mailto:sales@swagatos.app">
-              <Button variant="accent" size="sm">
-                Book a Demo
-              </Button>
-            </a>
-          </div>
-        </div>
-      </header>
+export function HomePage() {
+  return (
+    <div className="min-h-screen bg-[#fff9f0] text-[#1d1b16]">
+      <Header />
 
       <main>
-        {/* Hero */}
-        <section className="relative overflow-hidden border-b border-border bg-[#004643] px-6 pb-24 pt-16 text-white md:pb-32 md:pt-24">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(249,188,96,0.22),transparent_42%),radial-gradient(circle_at_85%_10%,rgba(171,209,198,0.25),transparent_38%),linear-gradient(160deg,transparent,rgba(0,30,29,0.45))]" />
-          <div className="relative mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[1.1fr_0.9fr]">
-            <ScrollReveal>
-              <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm font-semibold text-[#abd1c6]">
-                <Sparkles className="h-4 w-4 text-accent" />
-                The WhatsApp-first operating system for Indian hotels
-              </p>
-              <h1 className="max-w-3xl text-4xl font-bold leading-[1.1] md:text-6xl lg:text-7xl">
-                One platform.
-                <span className="block text-accent">Every hotel workflow.</span>
-              </h1>
-              <p className="mt-6 max-w-2xl text-lg leading-8 text-[#abd1c6]">
-                Manage WhatsApp enquiries, room inventory, payment links, receipts, and daily operations from one platform — built for independent hotels across India.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/login">
-                  <Button variant="accent" size="lg" className="gap-2 animate-pulse-glow">
-                    Log in to your hotel <ArrowRight className="h-4 w-4" />
-                  </Button>
-                </Link>
-                <a href="#why-swagatos">
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    className="border-white/30 bg-transparent text-white hover:bg-white/10"
-                  >
-                    See how it works
-                  </Button>
-                </a>
+        <section className="px-5 pb-12 pt-12 sm:pt-16 lg:px-8 lg:pb-16">
+          <div className="mx-auto max-w-[1280px]">
+            <div className="mx-auto mb-10 max-w-3xl text-center lg:mb-12">
+              <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#94d3c1] bg-[#f9f3ea] px-4 py-2 text-xs font-bold uppercase tracking-[0.1em] text-[#065043]"><Sparkles className="h-4 w-4" /> WhatsApp-first hotel operations</p>
+              <h1 className="font-serif text-4xl font-bold leading-[1.08] text-[#00342b] sm:text-5xl lg:text-6xl">Turn WhatsApp enquiries into confirmed hotel bookings</h1>
+              <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-[#3f4945]">The complete command center for independent Indian hotels. Answer guests, collect payments, and keep inventory current from one calm workspace.</p>
+              <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+                <a href="#demo" className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#00342b] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(0,77,64,0.12)] transition hover:bg-[#004d40]">Try demo flow <ArrowRight className="h-4 w-4" /></a>
+                <a href="mailto:sales@swagatos.app" className="inline-flex items-center justify-center rounded-lg border border-[#00342b] px-7 py-3.5 text-sm font-semibold text-[#00342b] transition hover:bg-[#f3ede4]">Book a hotel demo</a>
               </div>
-            </ScrollReveal>
+            </div>
 
-            <ScrollReveal delay={150} direction="right">
-              <div className="relative min-h-[480px]">
-                <div className="absolute right-0 top-0 w-[88%] rounded-2xl border border-white/15 bg-white/10 p-4 shadow-2xl backdrop-blur animate-float-card">
-                  <div className="mb-3 flex items-center justify-between">
-                    <span className="font-semibold">WhatsApp enquiry</span>
-                    <MessageCircle className="h-5 w-5 text-accent" />
-                  </div>
-                  <div className="space-y-3 text-sm">
-                    <div className="ml-auto w-4/5 rounded-2xl rounded-tr-sm bg-accent p-3 text-accent-fg">
-                      Do you have Deluxe rooms for 2 adults this weekend?
-                    </div>
-                    <div className="w-4/5 rounded-2xl rounded-tl-sm bg-white p-3 text-foreground">
-                      Yes. Deluxe Room available with breakfast. Total ₹9,000 for 2 nights.
-                    </div>
-                  </div>
-                </div>
-                <div className="absolute bottom-8 left-0 w-[80%] rounded-2xl border border-white/15 bg-white p-5 text-foreground shadow-2xl animate-float-card-slow">
-                  <div className="mb-4 flex items-center justify-between">
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-wide text-muted">Booking created</p>
-                      <h3 className="text-xl font-bold text-primary">BK-1024</h3>
-                    </div>
-                    <CheckCircle2 className="h-8 w-8 text-success" />
-                  </div>
-                  <div className="grid grid-cols-2 gap-3 text-sm">
-                    {["Stay · 2 nights", "Payment · Link sent", "Inventory · Updated", "Receipt · Ready"].map(
-                      (item) => (
-                        <div key={item} className="rounded-lg bg-surface-muted p-3 font-semibold">
-                          {item}
-                        </div>
-                      )
-                    )}
-                  </div>
-                </div>
-              </div>
-            </ScrollReveal>
+            <CommandCenter />
+
           </div>
         </section>
 
-        {/* Marquee */}
-        <section className="border-b border-border bg-surface py-6">
-          <div className="overflow-hidden">
-            <div className="flex w-max gap-3 animate-marquee-left">
-              {[...flowSteps, ...flowSteps].map((step, index) => (
-                <div
-                  key={`${step}-${index}`}
-                  className="flex items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-sm font-medium text-primary"
-                >
-                  <Sparkles className="h-4 w-4 text-accent" />
-                  {step}
-                </div>
-              ))}
+        <section id="journey" className="scroll-mt-24 border-y border-[#e7e2d9] bg-[#f9f3ea] px-5 py-14 lg:px-8 lg:py-16">
+          <div className="mx-auto max-w-[1280px]">
+            <SectionHeading eyebrow="From hello to check-in" title="The complete booking journey" text="Every guest action becomes a visible operational step, so the front desk always knows what happens next." />
+            <div className="mt-9 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              {journey.map((item, index) => {
+                const Icon = item.icon;
+                return (
+                  <div key={item.title} className="relative rounded-xl border border-[#e0d7c6] bg-white p-5">
+                    <div className={cn("grid h-11 w-11 place-items-center rounded-full", index === 3 ? "bg-[#ffe088] text-[#574500]" : index === 4 ? "bg-[#00342b] text-white" : "bg-[#afefdd] text-[#00342b]")}><Icon className="h-5 w-5" /></div>
+                    <p className="mt-5 text-xs font-bold uppercase tracking-[0.08em] text-[#707975]">0{index + 1}</p>
+                    <h3 className="mt-1 font-serif text-xl font-bold text-[#00342b]">{item.title}</h3>
+                    <p className="mt-2 text-sm leading-6 text-[#59635f]">{item.text}</p>
+                    {index < journey.length - 1 && <ArrowRight className="absolute -right-2.5 top-9 z-10 hidden h-5 w-5 rounded-full bg-[#f9f3ea] text-[#29695b] lg:block" />}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </section>
 
-        {/* Stats */}
-        <section className="border-b border-border bg-surface-muted px-6 py-14">
-          <div className="mx-auto grid max-w-7xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {platformStats.map((stat, i) => (
-              <ScrollReveal key={stat.label} delay={i * 80}>
-                <div className="rounded-2xl border border-border bg-surface p-6 text-center shadow-sm">
-                  <div className="text-3xl font-bold text-primary md:text-4xl">{stat.value}</div>
-                  <p className="mt-2 text-sm font-medium text-muted">{stat.label}</p>
-                </div>
-              </ScrollReveal>
-            ))}
-          </div>
-        </section>
-
-        {/* Value proposition */}
-        <section id="why-swagatos" className="border-t border-border bg-surface px-6 py-20 md:py-28">
-          <div className="mx-auto max-w-7xl">
-            <div className="grid gap-14 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
-              <ScrollReveal direction="left">
-                <p className="text-sm font-semibold uppercase tracking-widest text-primary">Why hotels use SwagatOS</p>
-                <h2 className="mt-4 text-3xl font-bold leading-tight md:text-5xl">
-                  Less chaos at the front desk. More confirmed stays.
-                </h2>
-                <p className="mt-5 text-lg leading-8 text-muted">
-                  Most small hotels juggle WhatsApp, phone calls, OTAs, and a notebook for inventory. SwagatOS replaces that patchwork with one system your team can actually run day to day.
-                </p>
-                <div className="mt-8 flex flex-wrap gap-3">
-                  <Link href="/login">
-                    <Button variant="accent" className="gap-2">
-                      Get started <ArrowRight className="h-4 w-4" />
-                    </Button>
-                  </Link>
-                  <a href="mailto:sales@swagatos.app">
-                    <Button variant="outline">Talk to sales</Button>
-                  </a>
-                </div>
-              </ScrollReveal>
-
-              <ScrollReveal direction="right" delay={100}>
-                <div className="overflow-hidden rounded-2xl border border-border bg-background shadow-lg">
-                  <div className="flex items-center gap-2 border-b border-border bg-surface-muted px-4 py-3">
-                    <div className="h-2.5 w-2.5 rounded-full bg-danger/80" />
-                    <div className="h-2.5 w-2.5 rounded-full bg-warning/80" />
-                    <div className="h-2.5 w-2.5 rounded-full bg-success/80" />
-                    <span className="ml-2 text-xs font-medium text-muted">app.swagatos.app — Hotel Sunrise Palace</span>
-                  </div>
-                  <div className="grid gap-px bg-border sm:grid-cols-[140px_1fr]">
-                    <div className="space-y-1 bg-surface p-3 text-xs font-medium text-muted">
-                      {["Dashboard", "Bookings", "Inventory", "Payments", "WhatsApp"].map((item, i) => (
-                        <div
-                          key={item}
-                          className={cn(
-                            "rounded-md px-3 py-2",
-                            i === 0 ? "bg-primary text-white" : "text-foreground"
-                          )}
-                        >
-                          {item}
-                        </div>
-                      ))}
+        <section id="suite" className="scroll-mt-24 px-5 py-14 lg:px-8 lg:py-16">
+          <div className="mx-auto max-w-[1080px]">
+            <SectionHeading title="The SwagatOS suite" text="Start with the essentials, then add control as your property and team grow." />
+            <div className="mt-9 grid items-stretch gap-5 md:grid-cols-3">
+              {plans.map((plan) => {
+                const Icon = plan.icon;
+                return (
+                  <article key={plan.name} className={cn("flex flex-col rounded-xl border p-6", plan.featured ? "border-[#00342b] bg-[#00342b] text-white shadow-[0_12px_28px_rgba(0,52,43,0.18)] md:-translate-y-3" : "border-[#bfc9c4] bg-white")}>
+                    <div className="flex items-start justify-between">
+                      <div className={cn("grid h-11 w-11 place-items-center rounded-lg", plan.featured ? "bg-white/10 text-[#ffe088]" : "bg-[#afefdd] text-[#00342b]")}><Icon className="h-5 w-5" /></div>
+                      {plan.featured && <span className="rounded-full bg-[#ffe088] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[#574500]">Most popular</span>}
                     </div>
-                    <div className="space-y-3 bg-surface p-5">
-                      <div className="flex items-center justify-between">
-                        <p className="text-sm font-semibold text-foreground">Today&apos;s overview</p>
-                        <span className="rounded-full bg-success/15 px-2.5 py-0.5 text-xs font-semibold text-success">
-                          6 check-ins
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-2 gap-2">
-                        {[
-                          { label: "Pending payments", value: "₹24,500" },
-                          { label: "Open enquiries", value: "12" },
-                          { label: "Rooms available", value: "8 tonight" },
-                          { label: "Confirmed today", value: "4 bookings" },
-                        ].map((row) => (
-                          <div key={row.label} className="rounded-lg bg-surface-muted px-3 py-2.5">
-                            <p className="text-[11px] text-muted">{row.label}</p>
-                            <p className="text-sm font-bold text-primary">{row.value}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </ScrollReveal>
-            </div>
-
-            <div className="mt-16 grid gap-6 md:grid-cols-3">
-              {valuePillars.map((pillar, i) => (
-                <ScrollReveal key={pillar.title} delay={i * 80}>
-                  <div className="h-full rounded-2xl border border-border bg-background p-6">
-                    <h3 className="text-lg font-bold text-foreground">{pillar.title}</h3>
-                    <p className="mt-3 text-sm leading-7 text-muted">{pillar.text}</p>
-                  </div>
-                </ScrollReveal>
-              ))}
+                    <h3 className="mt-6 font-serif text-2xl font-bold">{plan.name}</h3>
+                    <p className={cn("mt-2 min-h-16 text-sm leading-6", plan.featured ? "text-white/70" : "text-[#59635f]")}>{plan.note}</p>
+                    <ul className="mt-6 space-y-3">
+                      {plan.features.map((feature) => <li key={feature} className="flex gap-2 text-sm"><Check className={cn("mt-0.5 h-4 w-4 shrink-0", plan.featured ? "text-[#ffe088]" : "text-[#29695b]")} />{feature}</li>)}
+                    </ul>
+                    <a href="mailto:sales@swagatos.app" className={cn("mt-8 rounded-lg border px-4 py-3 text-center text-sm font-semibold", plan.featured ? "border-[#ffe088] bg-[#ffe088] text-[#574500]" : "border-[#00342b] text-[#00342b]")}>{plan.featured ? "Get started" : "Explore plan"}</a>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </section>
 
-        {/* Feature sections */}
-        {featureSections.map((feature, index) => {
-          const reversed = index % 2 === 1;
-          const styles = accentStyles[feature.accent];
-          const Icon = feature.icon;
-
-          return (
-            <section
-              key={feature.id}
-              id={feature.id}
-              className={cn(
-                "scroll-mt-24 border-t border-border px-6 py-20 md:py-28",
-                index % 2 === 0 ? "bg-background" : "bg-surface-muted"
-              )}
-            >
-              <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
-                <ScrollReveal
-                  direction={reversed ? "right" : "left"}
-                  className={cn(reversed && "lg:order-2")}
-                >
-                  <span className={cn("inline-flex rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide", styles.chip)}>
-                    {feature.suiteName}
-                  </span>
-                  <div className="mt-5 flex items-center gap-4">
-                    <div className={cn("flex h-14 w-14 items-center justify-center rounded-2xl shadow-sm", styles.icon)}>
-                      <Icon className="h-7 w-7" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold uppercase tracking-wide text-muted">{feature.tagline}</p>
-                      <h3 className="text-3xl font-bold text-foreground md:text-4xl">{feature.title}</h3>
-                    </div>
-                  </div>
-                  <p className="mt-6 text-lg leading-8 text-muted">{feature.description}</p>
-                  <ul className="mt-6 space-y-3">
-                    {feature.bullets.map((bullet) => (
-                      <li key={bullet} className="flex items-start gap-3 text-sm leading-6 text-foreground">
-                        <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-success" />
-                        {bullet}
-                      </li>
-                    ))}
-                  </ul>
-                  {feature.phase === "now" && (
-                    <div className="mt-8">
-                      <Link href="/login">
-                        <Button variant="accent" className="gap-2">
-                          Get started <ArrowRight className="h-4 w-4" />
-                        </Button>
-                      </Link>
-                    </div>
-                  )}
-                </ScrollReveal>
-
-                <ScrollReveal
-                  delay={120}
-                  direction={reversed ? "left" : "right"}
-                  className={cn(reversed && "lg:order-1")}
-                >
-                  <FeatureMockPanel feature={feature} />
-                </ScrollReveal>
+        <section id="hotel-work" className="scroll-mt-24 bg-white px-5 py-14 lg:px-8 lg:py-16">
+          <div className="mx-auto max-w-[1080px]">
+            <SectionHeading eyebrow="Designed for real shifts" title="Built for hotel work" text="A day-in-the-life system that connects the guest, the front desk, and the owner." />
+            <div className="mt-10 space-y-9">
+              <div className="grid items-center gap-8 md:grid-cols-2">
+                <div className="rounded-xl border border-[#e0d7c6] bg-[#f9f3ea] p-5 shadow-[0_4px_12px_rgba(0,77,64,0.06)]">
+                  <div className="rounded-lg bg-white p-4"><div className="ml-auto w-fit rounded-lg rounded-tr-none bg-[#d9fdd3] px-4 py-3 text-sm">I would like to confirm the booking for tomorrow.</div><div className="mt-3 w-fit rounded-lg rounded-tl-none bg-[#f3ede4] px-4 py-3 text-sm">Your secure payment link is ready.</div></div>
+                </div>
+                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#29695b]">01. The guest</p><h3 className="mt-2 font-serif text-3xl font-bold text-[#00342b]">Frictionless booking on WhatsApp</h3><p className="mt-4 leading-7 text-[#59635f]">Guests do not need another app or website. SwagatOS meets them in the conversation and turns intent into a confirmed stay.</p></div>
               </div>
-            </section>
-          );
-        })}
-
-        {/* Journey */}
-        <section className="border-t border-border bg-[#004643] px-6 py-20 text-white md:py-28">
-          <div className="mx-auto max-w-7xl">
-            <ScrollReveal>
-              <div className="mx-auto max-w-2xl text-center">
-                <p className="text-sm font-semibold uppercase tracking-widest text-[#abd1c6]">End-to-end journey</p>
-                <h2 className="mt-4 text-3xl font-bold md:text-5xl">
-                  One guest message becomes a full operations update
-                </h2>
+              <div className="grid items-center gap-8 md:grid-cols-2">
+                <div className="md:order-2 rounded-xl border border-[#e0d7c6] bg-[#f9f3ea] p-5 shadow-[0_4px_12px_rgba(0,77,64,0.06)]"><div className="grid grid-cols-2 gap-3"><div className="rounded-lg border border-[#bfc9c4] bg-white p-4 text-center"><p className="font-semibold">Room 101</p><span className="mt-2 inline-block rounded-full bg-[#afefdd] px-2 py-1 text-xs text-[#00342b]">Clean & ready</span></div><div className="rounded-lg border border-[#bfc9c4] bg-white p-4 text-center"><p className="font-semibold">Room 102</p><span className="mt-2 inline-block rounded-full bg-[#ffdad6] px-2 py-1 text-xs text-[#93000a]">Occupied</span></div></div><div className="mt-3 flex justify-between rounded-lg bg-white p-4 text-sm"><span>Today&apos;s arrivals</span><strong>12</strong></div></div>
+                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#735c00]">02. The front desk</p><h3 className="mt-2 font-serif text-3xl font-bold text-[#00342b]">A centralized command center</h3><p className="mt-4 leading-7 text-[#59635f]">Staff see room availability, payment links, booking status, and guest requests from a single operational view.</p></div>
               </div>
-            </ScrollReveal>
-
-            <div className="mt-14 grid gap-4 md:grid-cols-7">
-              {flowSteps.map((step, index) => (
-                <ScrollReveal key={step} delay={index * 60}>
-                  <div className="relative rounded-xl border border-white/15 bg-white/10 p-4 text-center backdrop-blur">
-                    <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-accent text-sm font-bold text-accent-fg">
-                      {index + 1}
-                    </div>
-                    <p className="text-sm font-semibold leading-5">{step}</p>
-                    {index < flowSteps.length - 1 && (
-                      <ArrowRight className="absolute -right-3 top-1/2 hidden h-5 w-5 -translate-y-1/2 text-accent md:block" />
-                    )}
-                  </div>
-                </ScrollReveal>
-              ))}
+              <div className="grid items-center gap-8 md:grid-cols-2">
+                <div className="rounded-xl border border-[#e0d7c6] bg-[#f9f3ea] p-5 shadow-[0_4px_12px_rgba(0,77,64,0.06)]"><div className="rounded-lg bg-white p-5"><div className="flex justify-between text-sm"><span>Revenue this month</span><span className="font-semibold text-[#29695b]">+14.2%</span></div><div className="mt-6 flex h-24 items-end gap-2"><span className="h-[35%] flex-1 bg-[#afefdd]" /><span className="h-[52%] flex-1 bg-[#94d3c1]" /><span className="h-[47%] flex-1 bg-[#afefdd]" /><span className="h-[72%] flex-1 bg-[#94d3c1]" /><span className="h-full flex-1 bg-[#00342b]" /></div></div></div>
+                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#29695b]">03. The owner</p><h3 className="mt-2 font-serif text-3xl font-bold text-[#00342b]">Clarity and control anywhere</h3><p className="mt-4 leading-7 text-[#59635f]">Track daily revenue, occupancy, payments, and team activity without waiting for an end-of-day spreadsheet.</p></div>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* CTA */}
-        <section className="border-t border-border px-6 py-20 md:py-28">
-          <ScrollReveal>
-            <div className="mx-auto max-w-4xl rounded-3xl border border-border bg-surface p-10 text-center shadow-lg md:p-14">
-              <h2 className="text-3xl font-bold md:text-4xl">Ready to run your hotel on SwagatOS?</h2>
-              <p className="mx-auto mt-4 max-w-xl text-muted">
-                Set up your property, connect your team, and start handling enquiries, bookings, and payments from one place.
-              </p>
-              <div className="mt-8 flex flex-wrap justify-center gap-3">
-                <Link href="/login">
-                  <Button variant="accent" size="lg">
-                    Log in
-                  </Button>
-                </Link>
-                <a href="mailto:sales@swagatos.app">
-                  <Button variant="outline" size="lg">
-                    Book a Demo
-                  </Button>
-                </a>
-              </div>
+        <section id="support" className="scroll-mt-24 bg-[#00342b] px-5 py-14 text-white lg:px-8 lg:py-16">
+          <div className="mx-auto max-w-[1080px]">
+            <div className="mx-auto max-w-2xl text-center">
+              <h2 className="font-serif text-3xl font-bold leading-tight text-white sm:text-4xl">Trusted by Indian hoteliers</h2>
+              <p className="mt-4 text-base leading-7 text-white/70">Built around the speed, language, and payment habits of independent properties.</p>
             </div>
-          </ScrollReveal>
+            <div className="mt-9 grid gap-5 md:grid-cols-2">
+              <blockquote className="rounded-xl bg-[#065043] p-6"><p className="font-serif text-xl leading-8">“Direct booking follow-ups used to disappear across shifts. Now every enquiry has a clear next action.”</p><footer className="mt-6 text-sm text-white/70"><strong className="text-white">Amit Kumar</strong><br />Owner, The Heritage Palace</footer></blockquote>
+              <blockquote className="rounded-xl bg-[#065043] p-6"><p className="font-serif text-xl leading-8">“The front desk learned it in a day. Payment reminders alone have saved hours each week.”</p><footer className="mt-6 text-sm text-white/70"><strong className="text-white">Sneha Patel</strong><br />General Manager, Oceanview Resort</footer></blockquote>
+            </div>
+            <div className="mt-6 flex flex-col gap-4 rounded-xl bg-[#fff9f0] p-6 text-[#1d1b16] sm:flex-row sm:items-center sm:justify-between"><div className="flex items-start gap-3"><Headphones className="mt-1 h-5 w-5 text-[#29695b]" /><div><p className="font-semibold text-[#00342b]">Regional onboarding and support</p><p className="mt-1 text-sm text-[#59635f]">English, Hindi, Marathi, Gujarati, and more as we expand.</p></div></div><a href="mailto:support@swagatos.app" className="rounded-lg border border-[#00342b] px-5 py-3 text-center text-sm font-semibold text-[#00342b]">Talk to our team</a></div>
+          </div>
+        </section>
+
+        <section className="px-5 py-14 lg:px-8 lg:py-16">
+          <div className="mx-auto max-w-3xl text-center"><p className="text-xs font-bold uppercase tracking-[0.14em] text-[#29695b]">Ready for a calmer shift?</p><h2 className="mt-4 font-serif text-4xl font-bold text-[#00342b] sm:text-5xl">Run your hotel from one command center.</h2><p className="mx-auto mt-5 max-w-xl text-lg leading-8 text-[#59635f]">See how SwagatOS fits your property, team, and current booking workflow.</p><a href="mailto:sales@swagatos.app" className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#00342b] px-7 py-3.5 text-sm font-semibold text-white">Book a hotel demo <ArrowRight className="h-4 w-4" /></a></div>
         </section>
       </main>
 
-      <footer className="border-t border-border px-6 py-8 text-center text-sm text-muted">
-        SwagatOS — hotel operations for independent properties in India
+      <footer className="border-t border-[#e7e2d9] bg-[#f9f3ea] px-5 py-10 lg:px-8">
+        <div className="mx-auto flex max-w-[1280px] flex-col gap-8 sm:flex-row sm:items-end sm:justify-between"><div><Link href="/" className="flex items-center gap-2 text-[#00342b]"><Image src="/brand/swagatos-icon-light.svg" alt="" width={30} height={30} /><span className="font-serif text-xl font-bold">Swagat platform</span></Link><p className="mt-3 max-w-sm text-sm leading-6 text-[#59635f]">WhatsApp-first hotel operations for independent Indian hospitality.</p></div><div className="flex gap-6 text-sm text-[#59635f]"><Link href="/login">Log in</Link><a href="#suite">Products</a><a href="mailto:sales@swagatos.app">Contact</a></div></div>
       </footer>
     </div>
   );

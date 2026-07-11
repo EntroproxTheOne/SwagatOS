@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f7f4f1;
-  --foreground: #001e1d;
-  --surface: #fffffe;
-  --surface-muted: #f1eeeb;
-  --border: #d8d4cf;
-  --primary: #004643;
-  --primary-soft: #abd1c6;
-  --accent: #f9bc60;
-  --accent-fg: #001e1d;
-  --danger: #e16162;
-  --success: #2f8f6b;
-  --warning: #d98a1f;
-  --muted: #53625f;
-  --radius: 12px;
+  --background: #fff9f0;
+  --foreground: #1d1b16;
+  --surface: #ffffff;
+  --surface-muted: #f3ede4;
+  --border: #ded7cd;
+  --primary: #00342b;
+  --primary-soft: #afefdd;
+  --accent: #fed65b;
+  --accent-fg: #574500;
+  --danger: #ba1a1a;
+  --success: #29695b;
+  --warning: #735c00;
+  --muted: #5f6864;
+  --radius: 8px;
 }
 
 @theme inline {
@@ -32,6 +32,7 @@
   --color-warning: var(--warning);
   --color-muted: var(--muted);
   --font-sans: var(--font-inter);
+  --font-serif: "Source Serif 4", Georgia, serif;
   --font-devanagari: var(--font-noto);
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -47,6 +48,34 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-inter), var(--font-noto), system-ui, sans-serif;
+}
+
+.app-shell h1,
+.auth-shell h1,
+.auth-shell h2 {
+  font-family: "Source Serif 4", Georgia, serif;
+}
+
+.app-shell h1 {
+  color: var(--primary);
+  letter-spacing: 0;
+}
+
+.app-shell table thead {
+  background: #f9f3ea;
+}
+
+.app-shell table tbody tr:last-child {
+  border-bottom: 0;
+}
+
+.app-shell table tbody tr {
+  transition: background-color 160ms ease;
+}
+
+::selection {
+  background: #afefdd;
+  color: #00342b;
 }
 
 ::-webkit-scrollbar {
